@@ -89,16 +89,48 @@ PLANS = {
     "lkpmrw": {
         "label": "1 an",
         "days": 365,
-        "price_display": "49.00 QAR",
+        "prices": {"QAR": "49.00 QAR", "TND": "15.00 TND", "EUR": "13.00 EUR", "USD": "13.00 USD", "SAR": "49.00 SAR"},
+        "price_display": "49.00 QAR",  # fallback
         "gumroad_url": "https://assaad7.gumroad.com/l/lkpmrw",
     },
     "hfbtt": {
         "label": "À vie",
         "days": 0,
-        "price_display": "149.00 QAR",
+        "prices": {"QAR": "149.00 QAR", "TND": "45.00 TND", "EUR": "39.00 EUR", "USD": "39.00 USD", "SAR": "149.00 SAR"},
+        "price_display": "149.00 QAR",  # fallback
         "gumroad_url": "https://assaad7.gumroad.com/l/hfbtt",
     },
 }
+
+# Country → currency mapping
+COUNTRY_CURRENCY = {
+    "Qatar": "QAR", "Tunisia": "TND", "France": "EUR", "Germany": "EUR",
+    "Italy": "EUR", "Spain": "EUR", "United Kingdom": "EUR",
+    "USA": "USD", "Canada": "USD", "Saudi Arabia": "SAR",
+    "UAE": "QAR", "Kuwait": "QAR", "Bahrain": "QAR", "Oman": "QAR",
+}
+
+
+def _get_visitor_country():
+    """Detect visitor country via ip-api.com (free, no key needed)."""
+    try:
+        ip = request.headers.get("X-Forwarded-For", request.remote_addr).split(",")[0].strip()
+        import urllib.request as _ur
+        with _ur.urlopen(f"http://ip-api.com/json/{ip}?fields=country", timeout=2) as r:
+            data = __import__("json").loads(r.read())
+            return data.get("country", "")
+    except Exception:
+        return ""
+
+
+def _localized_plans(country):
+    currency = COUNTRY_CURRENCY.get(country, "QAR")
+    result = {}
+    for k, p in PLANS.items():
+        plan = dict(p)
+        plan["price_display"] = p["prices"].get(currency, p["price_display"])
+        result[k] = plan
+    return result
 
 
 def init_db():
@@ -305,11 +337,19 @@ def index():
     resp = None
     if last_visit != today:
         _increment_stat("visits")
+<<<<<<< Updated upstream
         resp = make_response(render_template("index.html", plans=PLANS,
                                 visits=_get_stat("visits"), downloads=_get_stat("downloads")))
         resp.set_cookie("last_visit", today, max_age=60*60*24*365)
         return resp
     return render_template("index.html", plans=PLANS,
+=======
+        resp = make_response(render_template("index.html", plans=_localized_plans(_get_visitor_country()),
+                                visits=_get_stat("visits"), downloads=_get_stat("downloads")))
+        resp.set_cookie("last_visit", today, max_age=60*60*24*365)
+        return resp
+    return render_template("index.html", plans=_localized_plans(_get_visitor_country()),
+>>>>>>> Stashed changes
                             visits=_get_stat("visits"), downloads=_get_stat("downloads"))
 
 
@@ -601,7 +641,7 @@ def deals_img(filename):
 def deals_public():
     email, buyer_country, verified = _current_buyer()
     if not verified:
-        return render_template("deals_locked.html", plans=PLANS)
+        return render_template("deals_locked.html", plans=_localized_plans(_get_visitor_country()))
 
     selected_country = request.args.get("country", buyer_country or "")
 
@@ -636,7 +676,7 @@ def deals_public():
 def submit_deal():
     email, buyer_country, verified = _current_buyer()
     if not verified:
-        return render_template("deals_locked.html", plans=PLANS)
+        return render_template("deals_locked.html", plans=_localized_plans(_get_visitor_country()))
 
     success = False
     if request.method == "POST":
