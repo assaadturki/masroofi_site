@@ -112,13 +112,14 @@ COUNTRY_CURRENCY = {
 
 
 def _get_visitor_country():
-    """Detect visitor country via ip-api.com (free, no key needed)."""
+    """Use registered country from session, fallback to IP detection."""
+    if session.get("buyer_country"):
+        return session["buyer_country"]
     try:
         ip = request.headers.get("X-Forwarded-For", request.remote_addr).split(",")[0].strip()
         import urllib.request as _ur
-        with _ur.urlopen(f"http://ip-api.com/json/{ip}?fields=country", timeout=2) as r:
-            data = __import__("json").loads(r.read())
-            return data.get("country", "")
+        with _ur.urlopen(f"https://ipapi.co/{ip}/country_name/", timeout=3) as r:
+            return r.read().decode().strip()
     except Exception:
         return ""
 
@@ -337,19 +338,11 @@ def index():
     resp = None
     if last_visit != today:
         _increment_stat("visits")
-<<<<<<< Updated upstream
-        resp = make_response(render_template("index.html", plans=PLANS,
-                                visits=_get_stat("visits"), downloads=_get_stat("downloads")))
-        resp.set_cookie("last_visit", today, max_age=60*60*24*365)
-        return resp
-    return render_template("index.html", plans=PLANS,
-=======
         resp = make_response(render_template("index.html", plans=_localized_plans(_get_visitor_country()),
                                 visits=_get_stat("visits"), downloads=_get_stat("downloads")))
         resp.set_cookie("last_visit", today, max_age=60*60*24*365)
         return resp
     return render_template("index.html", plans=_localized_plans(_get_visitor_country()),
->>>>>>> Stashed changes
                             visits=_get_stat("visits"), downloads=_get_stat("downloads"))
 
 
