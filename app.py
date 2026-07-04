@@ -112,6 +112,8 @@ COUNTRY_CURRENCY = {
 
 
 def _get_visitor_country():
+    if session.get("visitor_country"):
+        return session["visitor_country"]
     if session.get("buyer_country"):
         return session["buyer_country"]
     ISO_TO_NAME = {
@@ -130,7 +132,10 @@ def _get_visitor_country():
             import urllib.request as _ur
             with _ur.urlopen(f"http://ip-api.com/json/{ip}?fields=countryCode", timeout=2) as r:
                 data = json.loads(r.read())
-                return ISO_TO_NAME.get(data.get("countryCode",""), "")
+                country = ISO_TO_NAME.get(data.get("countryCode",""), "")
+                if country:
+                    session["visitor_country"] = country
+                return country
     except Exception:
         pass
     return ""
