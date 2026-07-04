@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if is_rtl else 'ltr' }}">
+<head>
+<meta charset="UTF-8">
+<title>Masroofi{% block title %}{% endblock %}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{--navy:#0a3a8a;--navy-dark:#05225f;--accent:#2563eb;--bg:#f5f7fb;--card:#fff;--muted:#6b7280}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:#1a1a2e;padding-top:0}
+  header{position:fixed;top:0;left:0;right:0;z-index:100;background:linear-gradient(135deg,var(--navy-dark),var(--navy))}
+  header img{width:100%;display:block;max-height:80px;object-fit:cover}
+  .navbar{background:#05225f;display:flex;justify-content:center;align-items:center;gap:16px;padding:8px 16px;flex-wrap:wrap}
+  .navbar a{color:#cfe0ff;text-decoration:none;font-size:.88rem;font-weight:600;white-space:nowrap}
+  .navbar a:hover{color:#fff}
+  .lang-switch{display:flex;gap:4px}
+  .lang-switch a{padding:2px 6px;border-radius:5px;font-size:.82rem;color:#cfe0ff;text-decoration:none}
+  .lang-switch a.active{background:#fff;color:#05225f}
+  .main-content{max-width:1100px;margin:0 auto;padding:20px}
+  {% block extra_css %}{% endblock %}
+</style>
+</head>
+<body>
+<header>
+  <img src="{{ url_for('static', filename='banner.jpg') }}" alt="Masroofi" id="bannerImg">
+  <nav class="navbar">
+    <a href="/">🏠 {{ t('home') }}</a>
+    <a href="/feedback">💬 {{ t('feedback') }}</a>
+    <a href="{{ '/manual/ar' if lang=='ar' else '/manual' }}">📖 {{ t('manual') }}</a>
+    {% if is_buyer or is_admin %}
+    <a href="/deals">🛍️ {{ t('deals') }}</a>
+    <a href="/logout">🚪 {{ t('logout') }}</a>
+    {% else %}
+    <a href="/login">🔐 {{ t('login') }}</a>
+    {% endif %}
+    {% if is_admin %}
+    <a href="/admin/deals">⚙️ Admin</a>
+    {% endif %}
+    <span class="lang-switch">
+      <a href="{{ url_for('set_lang', lang='fr') }}" class="{{ 'active' if lang=='fr' }}">FR</a>
+      <a href="{{ url_for('set_lang', lang='en') }}" class="{{ 'active' if lang=='en' }}">EN</a>
+      <a href="{{ url_for('set_lang', lang='ar') }}" class="{{ 'active' if lang=='ar' }}">AR</a>
+    </span>
+  </nav>
+</header>
+<script>
+function adjHeader(){
+  var h=document.querySelector('header').offsetHeight;
+  document.body.style.paddingTop=h+'px';
+  var sn=document.querySelector('nav');
+  if(sn&&sn.style!==undefined)sn.style.top=(h+10)+'px';
+}
+var b=document.getElementById('bannerImg');
+if(b&&b.complete)adjHeader();
+if(b)b.addEventListener('load',adjHeader);
+window.addEventListener('resize',adjHeader);
+</script>
+
+{% block content %}{% endblock %}
+
+</body>
+</html>

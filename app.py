@@ -56,7 +56,15 @@ def get_lang():
 @app.context_processor
 def inject_i18n():
     lang = get_lang()
-    return {"t": get_translator(lang), "lang": lang, "is_rtl": is_rtl(lang)}
+    email, _, verified = _current_buyer()
+    return {
+        "t": get_translator(lang),
+        "lang": lang,
+        "is_rtl": is_rtl(lang),
+        "is_buyer": verified,
+        "is_admin": session.get("is_admin", False),
+        "buyer_email": email,
+    }
 
 
 @app.route("/set-lang/<lang>")
@@ -874,13 +882,7 @@ def gumroad_webhook():
     conn.commit(); conn.close()
 
     return jsonify({"received": True})
-@app.route("/google7daa995be3d385ff.html")
-def google_verify():
-    return app.send_static_file("google7daa995be3d385ff.html")
 
-@app.route("/sitemap.xml")
-def sitemap():
-    return app.send_static_file("sitemap.xml")    
 
 if __name__ == "__main__":
     init_db()
