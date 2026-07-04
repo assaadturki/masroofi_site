@@ -860,7 +860,9 @@ def gumroad_webhook():
     conn.commit(); conn.close()
 
     return jsonify({"received": True})
-
+@app.route("/debug-headers")
+def debug_headers():
+    return dict(request.headers)
 
 if __name__ == "__main__":
     init_db()
