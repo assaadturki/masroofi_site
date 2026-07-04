@@ -874,7 +874,9 @@ def gumroad_webhook():
     conn.commit(); conn.close()
 
     return jsonify({"received": True})
-
+@app.route("/google7daa995be3d385ff.html")
+def google_verify():
+    return app.send_static_file("google7daa995be3d385ff.html")
 
 if __name__ == "__main__":
     init_db()
