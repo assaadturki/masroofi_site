@@ -114,7 +114,6 @@ COUNTRY_CURRENCY = {
 def _get_visitor_country():
     if session.get("buyer_country"):
         return session["buyer_country"]
-    cf = request.headers.get("CF-IPCountry", "")
     ISO_TO_NAME = {
         "TN":"Tunisia","QA":"Qatar","SA":"Saudi Arabia","AE":"UAE",
         "KW":"Kuwait","BH":"Bahrain","OM":"Oman","FR":"France",
@@ -124,7 +123,17 @@ def _get_visitor_country():
         "TR":"Turkey","IN":"India","PK":"Pakistan","YE":"Yemen",
         "SY":"Syria","LY":"Libya",
     }
-    return ISO_TO_NAME.get(cf, "")
+    try:
+        ip = request.headers.get("X-Real-Ip") or \
+             request.headers.get("X-Forwarded-For","").split(",")[0].strip()
+        if ip:
+            import urllib.request as _ur
+            with _ur.urlopen(f"http://ip-api.com/json/{ip}?fields=countryCode", timeout=2) as r:
+                data = json.loads(r.read())
+                return ISO_TO_NAME.get(data.get("countryCode",""), "")
+    except Exception:
+        pass
+    return ""
 
 
 def _localized_plans(country):
@@ -860,9 +869,7 @@ def gumroad_webhook():
     conn.commit(); conn.close()
 
     return jsonify({"received": True})
-@app.route("/debug-headers")
-def debug_headers():
-    return dict(request.headers)
+
 
 if __name__ == "__main__":
     init_db()
