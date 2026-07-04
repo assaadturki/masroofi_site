@@ -878,6 +878,10 @@ def gumroad_webhook():
 def google_verify():
     return app.send_static_file("google7daa995be3d385ff.html")
 
+@app.route("/sitemap.xml")
+def sitemap():
+    return app.send_static_file("sitemap.xml")    
+
 if __name__ == "__main__":
     init_db()
     print("=" * 60)
