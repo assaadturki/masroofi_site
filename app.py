@@ -112,16 +112,19 @@ COUNTRY_CURRENCY = {
 
 
 def _get_visitor_country():
-    """Use registered country from session, fallback to IP detection."""
     if session.get("buyer_country"):
         return session["buyer_country"]
-    try:
-        ip = request.headers.get("X-Forwarded-For", request.remote_addr).split(",")[0].strip()
-        import urllib.request as _ur
-        with _ur.urlopen(f"https://ipapi.co/{ip}/country_name/", timeout=3) as r:
-            return r.read().decode().strip()
-    except Exception:
-        return ""
+    cf = request.headers.get("CF-IPCountry", "")
+    ISO_TO_NAME = {
+        "TN":"Tunisia","QA":"Qatar","SA":"Saudi Arabia","AE":"UAE",
+        "KW":"Kuwait","BH":"Bahrain","OM":"Oman","FR":"France",
+        "DE":"Germany","IT":"Italy","ES":"Spain","GB":"United Kingdom",
+        "US":"USA","CA":"Canada","MA":"Morocco","DZ":"Algeria",
+        "EG":"Egypt","JO":"Jordan","LB":"Lebanon","IQ":"Iraq",
+        "TR":"Turkey","IN":"India","PK":"Pakistan","YE":"Yemen",
+        "SY":"Syria","LY":"Libya",
+    }
+    return ISO_TO_NAME.get(cf, "")
 
 
 def _localized_plans(country):
