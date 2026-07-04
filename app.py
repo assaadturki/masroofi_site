@@ -341,6 +341,7 @@ def index():
         downloads=_get_stat("downloads"),
         is_buyer=verified,
         buyer_email=email,
+        is_admin=session.get("is_admin", False),
     )
     if last_visit != today:
         _increment_stat("visits")

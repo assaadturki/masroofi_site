@@ -44,11 +44,14 @@
     <a href="/">🏠 {{ t('home') }}</a>
     <a href="/feedback">💬 {{ t('feedback') }}</a>
     <a href="{{ '/manual/ar' if lang=='ar' else '/manual' }}">📖 {{ t('manual') }}</a>
-    {% if is_buyer %}
+    {% if is_buyer or is_admin %}
     <a href="/deals">🛍️ {{ t('deals') }}</a>
     <a href="/logout">🚪 {{ t('logout') }}</a>
     {% else %}
     <a href="/login">🔐 {{ t('login') }}</a>
+    {% endif %}
+    {% if is_admin %}
+    <a href="/admin/deals">⚙️ Admin</a>
     {% endif %}
     <span class="lang-switch">
       <a href="{{ url_for('set_lang', lang='fr') }}" class="{{ 'active' if lang=='fr' }}">FR</a>
