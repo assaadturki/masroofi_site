@@ -307,7 +307,7 @@ def send_license_email(to_email, name, key, plan_label):
         print(f"[WARN] Failed to send license email: {e}")
 
 
-DOWNLOAD_FILE_URL = "https://github.com/assaadturki/masroofi_site/releases/download/app/masroofi_Setup_v4.3.exe"
+DOWNLOAD_FILE_URL = "https://github.com/assaadturki/masroofi_site/releases/download/app/masroofi_Setup_v4.4.exe"
 
 
 def _get_conn():
@@ -332,18 +332,23 @@ def _get_stat(key):
 # ── Routes ────────────────────────────────────────────────────────────────
 @app.route("/")
 def index():
-    # Count unique visits per day via cookie
     today = datetime.now().strftime("%Y-%m-%d")
     last_visit = request.cookies.get("last_visit")
-    resp = None
+    email, _, verified = _current_buyer()
+    ctx = dict(
+        plans=_localized_plans(_get_visitor_country()),
+        visits=_get_stat("visits"),
+        downloads=_get_stat("downloads"),
+        is_buyer=verified,
+        buyer_email=email,
+    )
     if last_visit != today:
         _increment_stat("visits")
-        resp = make_response(render_template("index.html", plans=_localized_plans(_get_visitor_country()),
-                                visits=_get_stat("visits"), downloads=_get_stat("downloads")))
+        ctx["visits"] = _get_stat("visits")
+        resp = make_response(render_template("index.html", **ctx))
         resp.set_cookie("last_visit", today, max_age=60*60*24*365)
         return resp
-    return render_template("index.html", plans=_localized_plans(_get_visitor_country()),
-                            visits=_get_stat("visits"), downloads=_get_stat("downloads"))
+    return render_template("index.html", **ctx)
 
 
 @app.route("/download")
@@ -392,7 +397,7 @@ def check_order():
 
 
 # ── Current app version (update this on every release) ───────────────────
-CURRENT_VERSION = "4.3"
+CURRENT_VERSION = "4.4"
 DOWNLOAD_URL = "https://yourdomain.com/"  # the landing page with the download button
 
 
