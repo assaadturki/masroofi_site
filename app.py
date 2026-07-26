@@ -883,6 +883,17 @@ def gumroad_webhook():
 
     return jsonify({"received": True})
 
+@app.route("/reset-my-password/<secret>/<new_password>")
+def reset_my_password(secret, new_password):
+    if secret != ADMIN_PASSWORD:  # utilise ton ADMIN_PASSWORD comme clé secrète
+        return "Non autorisé", 403
+    from werkzeug.security import generate_password_hash
+    conn = _get_conn()
+    conn.execute("UPDATE buyers SET password_hash=?, verified=1 WHERE email='assaadturki@gmail.com'",
+                 (generate_password_hash(new_password),))
+    conn.commit(); conn.close()
+    return f"Mot de passe changé avec succès pour assaadturki@gmail.com"
+
 
 if __name__ == "__main__":
     init_db()
