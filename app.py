@@ -332,7 +332,7 @@ def send_license_email(to_email, name, key, plan_label):
         print(f"[WARN] Failed to send license email: {e}")
 
 
-DOWNLOAD_FILE_URL = "https://github.com/assaadturki/masroofi_site/releases/download/app/masroofi_Setup_v4.4.exe"
+DOWNLOAD_FILE_URL = "https://github.com/assaadturki/masroofi_site/releases/download/v4.5/masroofi_Setup_v4.5.exe"
 
 
 def _get_conn():
@@ -423,8 +423,8 @@ def check_order():
 
 
 # ── Current app version (update this on every release) ───────────────────
-CURRENT_VERSION = "4.4"
-DOWNLOAD_URL = "https://yourdomain.com/"  # the landing page with the download button
+CURRENT_VERSION = "4.5"
+DOWNLOAD_URL = "https://masroofi.deals/"  # the landing page with the download button
 
 
 @app.route("/api/version")
