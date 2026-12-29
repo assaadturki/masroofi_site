@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Masroofi Liste</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Masroofi">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--tx:#10201d;--mut:#5b6b67;--line:#e2e9e7;--pri:#0f766e;--pri-tx:#fff;--ko:#b42318;--chip:#e6f4f1}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1514;--card:#16201e;--tx:#e8f0ee;--mut:#9bb0ab;--line:#26332f;--pri:#14b8a6;--pri-tx:#06201c;--ko:#f97066;--chip:#1c2e2a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;
+ padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;gap:8px;padding:14px 16px 8px}
+header h1{flex:1;margin:0;font-size:20px}
+.ic{border:0;background:var(--card);color:var(--tx);width:42px;height:42px;border-radius:12px;font-size:20px;cursor:pointer;border:1px solid var(--line)}
+#hint{margin:0 16px 8px;padding:10px 12px;border-radius:12px;background:var(--chip);font-size:14px;display:none}
+#hint button{margin-inline-start:8px;border:0;background:var(--pri);color:var(--pri-tx);padding:6px 12px;border-radius:8px;font-weight:600}
+form#add{display:flex;gap:8px;padding:8px 16px}
+#name{flex:1;min-width:0;font-size:18px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+.qty{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.qty button{border:0;background:none;color:var(--tx);width:34px;height:46px;font-size:20px}
+.qty span{min-width:22px;text-align:center;font-weight:700}
+#go{border:0;border-radius:12px;background:var(--pri);color:var(--pri-tx);font-size:22px;width:50px;font-weight:700}
+main{flex:1;overflow-y:auto;padding:4px 16px 12px}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+li .n{flex:1;min-width:0;overflow-wrap:anywhere;font-size:17px}
+li .q{background:var(--chip);border-radius:8px;padding:2px 8px;font-weight:700;font-size:14px}
+li .s{color:var(--pri);font-size:13px;font-weight:600}
+li.sent .n{color:var(--mut)}
+li .x{border:0;background:none;color:var(--ko);font-size:20px;padding:6px}
+.empty{text-align:center;color:var(--mut);margin-top:48px}
+footer{padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+#send{border:0;border-radius:14px;background:var(--pri);color:var(--pri-tx);font-size:18px;font-weight:700;padding:15px}
+#send:disabled{opacity:.45}
+.row{display:flex;gap:8px}
+.row button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;padding:10px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);background:#10201d;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+dialog{border:0;border-radius:20px;padding:20px;width:min(92vw,420px);background:var(--card);color:var(--tx)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 12px;font-size:18px}
+dialog label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+dialog input,dialog select{width:100%;font-size:17px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
+dialog p{font-size:13px;color:var(--mut);margin:12px 0 0}
+dialog .row{margin-top:16px}
+dialog .row button.pri{background:var(--pri);color:var(--pri-tx);border:0;font-weight:700}
+[dir=rtl] li .x{margin-inline-start:auto}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">🛒 Masroofi</h1>
+  <button class="ic" id="bset" aria-label="settings">⚙️</button>
+</header>
+<div id="hint"></div>
+
+<form id="add" autocomplete="off">
+  <input id="name" list="hist" enterkeyhint="done" autocapitalize="sentences">
+  <datalist id="hist"></datalist>
+  <div class="qty"><button type="button" id="qm">−</button><span id="qv">1</span><button type="button" id="qp">+</button></div>
+  <button id="go" type="submit" aria-label="add">+</button>
+</form>
+
+<main><ul id="list"></ul><div class="empty" id="empty"></div></main>
+
+<footer>
+  <button id="send"></button>
+  <div class="row"><button id="copy"></button><button id="clear"></button></div>
+</footer>
+
+<div id="toast"></div>
+
+<dialog id="dlg">
+  <h2 id="dtitle"></h2>
+  <label id="lhost"></label><input id="host" inputmode="decimal" placeholder="192.168.1.20" autocapitalize="off" autocorrect="off">
+  <label id="lpin"></label><input id="pin" inputmode="numeric" maxlength="6" placeholder="000000">
+  <label id="lport"></label><input id="port" inputmode="numeric" placeholder="8765">
+  <label id="llang"></label>
+  <select id="lang"><option value="fr">Français</option><option value="en">English</option><option value="ar">العربية</option></select>
+  <p id="dhelp"></p>
+  <div class="row"><button type="button" id="dcancel"></button><button type="button" class="pri" id="dsave"></button></div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+var KEY='masroofi_mobile_v1';
+var I18N={
+ fr:{title:'🛒 Masroofi',ph:'Article à acheter…',send:'📤 Envoyer au PC',copy:'📋 Copier',clear:'🗑 Vider',empty:'Rien à acheter pour le moment.\nNotez un article ci-dessus.',
+  sent:'✓ envoyé',nothing:'Rien à envoyer',copied:'Liste copiée',sentn:'envoyé(s) au PC ✓',confirm:'Vider toute la liste ?',
+  set:'Connexion au PC',lhost:'Adresse du PC (affichée dans Masroofi)',lpin:'Code PIN (affiché dans Masroofi)',lport:'Port',llang:'Langue',cancel:'Annuler',save:'Enregistrer',
+  help:'Dans Masroofi : onglet Courses → « Sync mobile ». Le téléphone et le PC doivent être sur le même Wi-Fi.',needcfg:'Renseignez l’adresse et le PIN du PC.',
+  ios:'Pour installer : touchez Partager puis « Sur l’écran d’accueil ».',install:'Installer'},
+ en:{title:'🛒 Masroofi',ph:'Item to buy…',send:'📤 Send to PC',copy:'📋 Copy',clear:'🗑 Clear',empty:'Nothing to buy yet.\nAdd an item above.',
+  sent:'✓ sent',nothing:'Nothing to send',copied:'List copied',sentn:'sent to PC ✓',confirm:'Clear the whole list?',
+  set:'PC connection',lhost:'PC address (shown in Masroofi)',lpin:'PIN (shown in Masroofi)',lport:'Port',llang:'Language',cancel:'Cancel',save:'Save',
+  help:'In Masroofi: Shopping tab → “Mobile sync”. Phone and PC must be on the same Wi-Fi.',needcfg:'Enter the PC address and PIN.',
+  ios:'To install: tap Share then “Add to Home Screen”.',install:'Install'},
+ ar:{title:'🛒 مصروفي',ph:'أضف غرضاً للشراء…',send:'📤 إرسال إلى الحاسوب',copy:'📋 نسخ',clear:'🗑 مسح',empty:'لا شيء للشراء الآن.\nأضف غرضاً بالأعلى.',
+  sent:'✓ أُرسل',nothing:'لا شيء للإرسال',copied:'تم نسخ القائمة',sentn:'أُرسل إلى الحاسوب ✓',confirm:'مسح القائمة كاملة؟',
+  set:'الاتصال بالحاسوب',lhost:'عنوان الحاسوب (يظهر في Masroofi)',lpin:'رمز PIN (يظهر في Masroofi)',lport:'المنفذ',llang:'اللغة',cancel:'إلغاء',save:'حفظ',
+  help:'في Masroofi: تبويب التسوق ← «مزامنة الهاتف». يجب أن يكون الهاتف والحاسوب على نفس شبكة Wi-Fi.',needcfg:'أدخل عنوان الحاسوب ورمز PIN.',
+  ios:'للتثبيت: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».',install:'تثبيت'}
+};
+var state={items:[],hist:[],cfg:{host:'',port:'8765',pin:'',lang:''}};
+var qty=1, deferredPrompt=null;
+var $=function(id){return document.getElementById(id)};
+
+function load(){
+  try{var s=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(s){state.items=s.items||[];state.hist=s.hist||[];state.cfg=Object.assign(state.cfg,s.cfg||{});}}catch(e){}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function lang(){
+  var l=state.cfg.lang;
+  if(l&&I18N[l])return l;
+  var n=(navigator.language||'fr').slice(0,2);
+  return I18N[n]?n:'fr';
+}
+function t(k){return I18N[lang()][k]}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function toast(m){var e=$('toast');e.textContent=m;e.className='on';clearTimeout(toast._t);toast._t=setTimeout(function(){e.className=''},2200)}
+
+function applyLang(){
+  document.documentElement.lang=lang();
+  document.documentElement.dir=lang()==='ar'?'rtl':'ltr';
+  $('title').textContent=t('title');
+  $('name').placeholder=t('ph');
+  $('copy').textContent=t('copy');
+  $('clear').textContent=t('clear');
+  $('dtitle').textContent=t('set');
+  $('lhost').textContent=t('lhost');$('lpin').textContent=t('lpin');$('lport').textContent=t('lport');$('llang').textContent=t('llang');
+  $('dhelp').textContent=t('help');$('dcancel').textContent=t('cancel');$('dsave').textContent=t('save');
+}
+
+function render(){
+  var ul=$('list');ul.textContent='';
+  state.items.forEach(function(it){
+    var li=document.createElement('li');if(it.sent)li.className='sent';
+    var n=document.createElement('span');n.className='n';n.textContent=it.name;li.appendChild(n);
+    if(it.sent){var s=document.createElement('span');s.className='s';s.textContent=t('sent');li.appendChild(s)}
+    if(it.qty>1){var q=document.createElement('span');q.className='q';q.textContent='×'+it.qty;li.appendChild(q)}
+    var x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','delete');
+    x.onclick=function(){state.items=state.items.filter(function(i){return i.id!==it.id});save();render()};
+    li.appendChild(x);ul.appendChild(li);
+  });
+  var pend=state.items.filter(function(i){return !i.sent}).length;
+  $('empty').textContent=state.items.length?'':t('empty');
+  $('empty').style.whiteSpace='pre-line';
+  $('send').textContent=t('send')+(pend?' ('+pend+')':'');
+  $('send').disabled=!pend;
+  var dl=$('hist');dl.textContent='';
+  state.hist.slice(0,60).forEach(function(h){var o=document.createElement('option');o.value=h;dl.appendChild(o)});
+}
+
+function addItem(e){
+  e.preventDefault();
+  var name=$('name').value.replace(/\s+/g,' ').trim();
+  if(!name)return;
+  state.items.push({id:uid(),name:name.slice(0,120),qty:qty,sent:false});
+  state.hist=[name].concat(state.hist.filter(function(h){return h.toLowerCase()!==name.toLowerCase()})).slice(0,200);
+  qty=1;$('qv').textContent='1';$('name').value='';$('name').focus();
+  save();render();
+}
+
+function send(){
+  var c=state.cfg;
+  var pend=state.items.filter(function(i){return !i.sent});
+  if(!c.host||!c.pin){toast(t('needcfg'));openSettings();return}
+  if(!pend.length){toast(t('nothing'));return}
+  var host=c.host.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
+  if(host.indexOf(':')<0)host+=':'+(c.port||'8765');
+  var payload={pin:String(c.pin).trim(),lang:lang(),back:location.origin+location.pathname,
+    items:pend.map(function(i){return{id:i.id,name:i.name,qty:i.qty}})};
+  var b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  location.href='http://'+host+'/r#'+b64;
+}
+
+function copyList(){
+  var txt=state.items.map(function(i){return '• '+i.name+(i.qty>1?' ×'+i.qty:'')}).join('\n');
+  if(!txt)return toast(t('nothing'));
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast(t('copied'))},function(){
+    var ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast(t('copied'))}catch(e){}ta.remove();
+  });
+}
+
+function openSettings(){
+  var c=state.cfg;
+  $('host').value=c.host||'';$('pin').value=c.pin||'';$('port').value=c.port||'8765';$('lang').value=lang();
+  $('dlg').showModal();
+}
+function saveSettings(){
+  state.cfg.host=$('host').value.trim();state.cfg.pin=$('pin').value.trim();
+  state.cfg.port=$('port').value.trim()||'8765';state.cfg.lang=$('lang').value;
+  save();$('dlg').close();applyLang();render();
+}
+
+function handleReturn(){
+  var p=new URLSearchParams(location.search),s=p.get('sent');
+  if(s===null)return;
+  var ids=s.split(',').filter(Boolean),n=0;
+  state.items.forEach(function(i){if(ids.indexOf(i.id)>=0&&!i.sent){i.sent=true;n++}});
+  save();
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+  if(n)toast(n+' '+t('sentn'));
+}
+
+function installHint(){
+  var standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone)return;
+  var h=$('hint');
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){h.textContent=t('ios');h.style.display='block'}
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();deferredPrompt=e;
+    h.textContent='';var b=document.createElement('button');b.textContent=t('install');
+    b.onclick=function(){deferredPrompt.prompt();h.style.display='none'};
+    h.appendChild(b);h.style.display='block';
+  });
+}
+
+load();applyLang();handleReturn();render();installHint();
+$('add').addEventListener('submit',addItem);
+$('qm').onclick=function(){qty=Math.max(1,qty-1);$('qv').textContent=qty};
+$('qp').onclick=function(){qty=Math.min(99,qty+1);$('qv').textContent=qty};
+$('send').onclick=send;$('copy').onclick=copyList;
+$('clear').onclick=function(){if(state.items.length&&confirm(t('confirm'))){state.items=[];save();render()}};
+$('bset').onclick=openSettings;$('dsave').onclick=saveSettings;$('dcancel').onclick=function(){$('dlg').close()};
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+})();
+</script>
+</body>
+</html>
