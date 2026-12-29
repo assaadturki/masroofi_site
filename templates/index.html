@@ -35,6 +35,13 @@
     <p style="color:var(--muted);margin-top:12px;font-size:.9rem">{{ t('trial_note') }}</p>
     <p style="color:var(--muted);margin-top:6px;font-size:.82rem">📥 {{ downloads }} {{ t('downloads_count') }} · 👀 {{ visits }} {{ t('visits_count') }}</p>
     <p style="margin-top:10px"><a href="{{ '/manual/ar' if lang=='ar' else '/manual' }}" style="color:var(--accent);font-weight:600;text-decoration:none">{{ t('view_manual') }}</a></p>
+    <div style="margin-top:22px">
+      <a href="/static/mobile/index.html"
+         style="display:inline-block;background:#0f766e;color:#fff;padding:14px 28px;border-radius:12px;font-weight:700;font-size:1.05rem;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.12)">
+        {{ t('mobile_btn') }}
+      </a>
+      <p style="color:var(--muted);margin:8px auto 0;font-size:.85rem;max-width:460px">{{ t('mobile_note') }}</p>
+    </div>
   </div>
 
   <h2 style="text-align:center;color:var(--navy-dark);margin-bottom:30px">{{ t('choose_license') }}</h2>
