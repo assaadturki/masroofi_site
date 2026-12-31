@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Masroofi - Courses</title>
+<style>
+:root{--bg:#f0f4f8;--card:#fff;--tx:#0f172a;--mut:#64748b;--line:#e2e8f0;--pri:#2563eb;--ok:#16a34a;--ko:#dc2626;--chip:#eff6ff}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#162033;--tx:#e6edf7;--mut:#94a3b8;--line:#26334a;--pri:#60a5fa;--ok:#4ade80;--ko:#f87171;--chip:#1b2a44}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);padding-bottom:150px}
+.header{background:linear-gradient(135deg,#1e40af,#2563eb);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.header .row{display:flex;align-items:center;gap:10px}
+.header h1{font-size:1.1rem;font-weight:700;flex:1}
+.header p{font-size:.78rem;opacity:.85;margin-top:2px}
+.prog{height:5px;background:rgba(255,255,255,.25);margin-top:8px;border-radius:3px}
+.prog i{display:block;height:100%;background:#fff;border-radius:3px;width:0;transition:width .3s}
+#scbtn{background:#fff;color:#1e40af;border:0;border-radius:10px;font-size:1rem;padding:6px 10px;margin-inline-end:6px}
+#reader{width:100%;min-height:220px;border-radius:12px;overflow:hidden;background:#000}
+#lastscan{margin:10px 0 0;min-height:22px;font-weight:600;text-align:center;overflow-wrap:anywhere}
+#addbtn{background:#fff;color:#1e40af;border:0;border-radius:10px;font-weight:700;padding:8px 12px;font-size:.85rem}
+.sec{margin:10px 8px 0}
+.sec h2{font-size:.72rem;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.07em;padding:8px 4px 4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.item{display:flex;align-items:flex-start;gap:10px;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:6px;box-shadow:0 1px 3px rgba(0,0,0,.08);border:2px solid transparent}
+.item.done{opacity:.6;border-color:var(--ok)}
+.item.done .nm{text-decoration:line-through;color:var(--mut)}
+.item.extra{border-inline-start:4px solid #f59e0b}
+.item input[type=checkbox]{width:24px;height:24px;flex-shrink:0;accent-color:var(--pri);margin-top:2px}
+.info{flex:1;min-width:0}
+.nm{font-weight:600;font-size:.95rem;overflow-wrap:anywhere;display:block}
+.meta{font-size:.7rem;color:var(--mut);display:block;margin-top:1px}
+.right{text-align:end;min-width:128px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:4px}
+.qty button{border:0;background:var(--chip);color:var(--tx);width:32px;height:32px;font-size:1.1rem;font-weight:700}
+.qty input{width:40px;height:32px;border:0;text-align:center;font-size:.95rem;font-weight:700;background:var(--card);color:var(--tx)}
+.pr{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.pr input{width:78px;font-size:.88rem;padding:5px 6px;border:1px solid var(--line);border-radius:8px;text-align:end;background:var(--card);color:var(--tx)}
+.cur{font-size:.72rem;color:var(--mut)}
+.sub{display:block;font-size:.85rem;font-weight:700;color:var(--pri);margin-top:3px}
+.del{border:0;background:none;color:var(--ko);font-size:1.1rem;padding:2px 4px}
+.footer{position:fixed;bottom:0;left:0;right:0;background:#1e293b;color:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.tot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.lbl{font-size:.7rem;color:#94a3b8}
+.big{font-size:1.5rem;font-weight:800;color:#4ade80;line-height:1.1}
+.est{font-size:.95rem;font-weight:700;color:#93c5fd}
+#fin{width:100%;margin-top:8px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-size:1.05rem;font-weight:700;padding:13px}
+dialog{border:0;border-radius:18px;padding:18px;width:min(94vw,440px);background:var(--card);color:var(--tx);max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h3{font-size:1.05rem;margin-bottom:10px}
+dialog label{display:block;font-size:.75rem;color:var(--mut);margin:10px 0 3px}
+dialog input,dialog select{width:100%;font-size:1rem;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx)}
+.two{display:flex;gap:8px}.two>*{flex:1}
+.btns{display:flex;gap:8px;margin-top:16px}
+.btns button{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--tx);border-radius:12px;padding:11px;font-size:.95rem}
+.btns .pri{background:var(--pri);color:#fff;border:0;font-weight:700}
+.note{font-size:.78rem;color:var(--mut);margin-top:10px}
+.warn{color:var(--ko)}
+.sum{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:.9rem}
+#toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 15px;border-radius:12px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}
+#toast.on{opacity:1}
+</style></head><body>
+<div class="header">
+  <div class="row"><h1 id="ttl"></h1><span><button id="scbtn">📷</button><button id="addbtn"></button></span></div>
+  <p id="sub"></p>
+  <div class="prog"><i id="prog"></i></div>
+</div>
+<div id="list"></div>
+<div class="footer">
+  <div class="tot">
+    <div><div class="lbl" id="lpay"></div><div class="big" id="tpay">0.00</div></div>
+    <div style="text-align:end"><div class="lbl" id="lest"></div><div class="est" id="test">0.00</div><div class="lbl" id="cnt"></div></div>
+  </div>
+  <button id="fin"></button>
+</div>
+<div id="toast"></div>
+
+<dialog id="dadd">
+  <h3 id="dadd_t"></h3>
+  <label id="l_nm"></label><input id="a_nm" list="dl_names" autocomplete="off">
+  <datalist id="dl_names"></datalist>
+  <div class="two">
+    <div><label id="l_q"></label><input id="a_q" type="number" inputmode="decimal" min="0.001" step="any" value="1"></div>
+    <div><label id="l_p"></label><input id="a_p" type="number" inputmode="decimal" min="0" step="0.01"></div>
+  </div>
+  <div class="btns"><button id="a_c"></button><button class="pri" id="a_ok"></button></div>
+</dialog>
+
+<dialog id="dscan">
+  <h3 id="sc_t"></h3>
+  <div id="reader"></div>
+  <div id="lastscan"></div>
+  <input id="sc_file" type="file" accept="image/*" capture="environment" hidden>
+  <div class="btns" style="margin-top:10px"><button id="sc_photo"></button><button id="sc_done" class="pri"></button></div>
+  <label id="sc_l"></label><div class="two"><input id="sc_code" inputmode="numeric" autocomplete="off"><button id="sc_add">+</button></div>
+</dialog>
+
+<dialog id="dfin">
+  <h3 id="dfin_t"></h3>
+  <div class="sum" id="f_sum"></div>
+  <p class="note" id="f_unb"></p>
+  <label id="l_mem"></label><select id="f_mem"></select>
+  <div class="two">
+    <div><label id="l_sto"></label><input id="f_sto" list="dl_stores" autocomplete="off"></div>
+    <div><label id="l_dat"></label><input id="f_dat" type="date"></div>
+  </div>
+  <datalist id="dl_stores"></datalist>
+  <label id="l_pc"></label>
+  <div class="two"><input id="f_host" inputmode="decimal" autocapitalize="off" autocorrect="off"><input id="f_port" inputmode="numeric" style="max-width:90px"></div>
+  <label id="l_pin"></label><input id="f_pin" inputmode="numeric" maxlength="6">
+  <p class="note" id="f_help"></p>
+  <div class="btns"><button id="f_c"></button><button id="f_cp"></button></div>
+  <div class="btns" style="margin-top:8px"><button class="pri" id="f_send"></button></div>
+</dialog>
+
+<script>
+window.__run=function(){
+'use strict';
+var D=window.__D;
+var I18N={
+fr:{ttl:'🛒 Courses',add:'➕ Article',sub:'{n} articles · {d}',pay:'À PAYER (cochés)',est:'Estimé (tout)',cnt:'{a} / {b} pris',fin:'✅ Terminer et envoyer',
+ addt:'Article imprévu',nm:'Nom',q:'Quantité',p:'Prix unitaire',cancel:'Annuler',ok:'Ajouter',extra:'➕ Imprévus',noname:'Saisissez un nom',stt:'📷 Scanner un code-barres',scl:'Ou tapez le code',scd:'Terminé',scp:'📸 Photo du code',nocam:'Caméra indisponible ici : utilisez « Photo du code »',nolib:'Scanner non chargé : connexion Internet requise',sfound:'coché',snew:'ajouté (imprévu)',
+ fint:'Terminer les courses',sum:'{n} article(s) acheté(s) · total {t}',unb:'{u} article(s) non coché(s) ne seront pas envoyés.',noprice:'{z} article(s) sans prix : à compléter sur le PC.',nothing:'Cochez au moins un article.',
+ mem:'Qui a payé ?',sto:'Magasin',dat:'Date',pc:'Adresse du PC (Masroofi) et port',pin:'Code PIN (affiché dans Masroofi)',
+ help:'Le téléphone doit être sur le même Wi-Fi que le PC. Les dépenses seront à valider sur l’ordinateur.',send:'📤 Envoyer à Masroofi',copy:'📋 Copier',copied:'Résumé copié',needpc:'Renseignez l’adresse du PC et le PIN.',none:'— choisir —'},
+en:{ttl:'🛒 Shopping',add:'➕ Item',sub:'{n} items · {d}',pay:'TO PAY (checked)',est:'Estimated (all)',cnt:'{a} / {b} taken',fin:'✅ Finish and send',
+ addt:'Unplanned item',nm:'Name',q:'Quantity',p:'Unit price',cancel:'Cancel',ok:'Add',extra:'➕ Unplanned',noname:'Enter a name',stt:'📷 Scan a barcode',scl:'Or type the code',scd:'Done',scp:'📸 Photo of code',nocam:'Camera unavailable here: use “Photo of code”',nolib:'Scanner not loaded: Internet connection required',sfound:'checked',snew:'added (unplanned)',
+ fint:'Finish shopping',sum:'{n} item(s) bought · total {t}',unb:'{u} unchecked item(s) will not be sent.',noprice:'{z} item(s) without price: complete on the PC.',nothing:'Check at least one item.',
+ mem:'Who paid?',sto:'Store',dat:'Date',pc:'PC address (Masroofi) and port',pin:'PIN (shown in Masroofi)',
+ help:'The phone must be on the same Wi-Fi as the PC. Expenses are confirmed on the computer.',send:'📤 Send to Masroofi',copy:'📋 Copy',copied:'Summary copied',needpc:'Enter the PC address and PIN.',none:'— choose —'},
+ar:{ttl:'🛒 التسوق',add:'➕ غرض',sub:'{n} غرض · {d}',pay:'المبلغ المستحق (المحدد)',est:'التقدير (الكل)',cnt:'{a} / {b}',fin:'✅ إنهاء وإرسال',
+ addt:'غرض غير مخطط',nm:'الاسم',q:'الكمية',p:'سعر الوحدة',cancel:'إلغاء',ok:'إضافة',extra:'➕ غير مخطط',noname:'أدخل الاسم',stt:'📷 مسح باركود',scl:'أو اكتب الرمز',scd:'تم',scp:'📸 صورة الرمز',nocam:'الكاميرا غير متاحة هنا: استخدم «صورة الرمز»',nolib:'الماسح غير محمّل: يلزم اتصال بالإنترنت',sfound:'تم تحديده',snew:'أُضيف (غير مخطط)',
+ fint:'إنهاء التسوق',sum:'{n} غرض · المجموع {t}',unb:'{u} غرض غير محدد لن يُرسل.',noprice:'{z} غرض بدون سعر: أكمله على الحاسوب.',nothing:'حدد غرضاً واحداً على الأقل.',
+ mem:'من دفع؟',sto:'المتجر',dat:'التاريخ',pc:'عنوان الحاسوب (Masroofi) والمنفذ',pin:'رمز PIN (يظهر في Masroofi)',
+ help:'يجب أن يكون الهاتف على نفس شبكة Wi-Fi. يتم تأكيد المصاريف على الحاسوب.',send:'📤 إرسال إلى Masroofi',copy:'📋 نسخ',copied:'تم نسخ الملخص',needpc:'أدخل عنوان الحاسوب ورمز PIN.',none:'— اختر —'}
+};
+var L=I18N[D.lang]||I18N.fr;
+function t(k,v){var s=L[k]||k;if(v)for(var x in v)s=s.replace('{'+x+'}',v[x]);return s}
+var $=function(i){return document.getElementById(i)};
+var KEY='masroofi_list_'+D.list_id;
+var S={items:D.items.map(function(i){return{id:i.id,name:i.name,brand:i.brand||'',qty:+i.qty||1,price:+i.price||0,est:+i.price||0,cat:i.cat||'',code:i.code||'',sec:i.sec||'',extra:false,done:false}}),
+  member:D.me||'',store:D.store||'',date:'',host:D.pc.host,port:D.pc.port,pin:D.pc.pin};
+try{var sv=JSON.parse(localStorage.getItem(KEY)||'null');if(sv&&sv.items){S=sv}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function f2(x){return (Math.round(x*100)/100).toFixed(2)}
+function toast(m){var e=$('toast');e.textContent=m;e.className='on';clearTimeout(toast._t);toast._t=setTimeout(function(){e.className=''},2400)}
+document.documentElement.lang=D.lang;if(D.lang==='ar')document.documentElement.dir='rtl';
+
+var rows={};
+function build(){
+  var host=$('list');host.textContent='';rows={};
+  var order=[],bySec={};
+  S.items.forEach(function(it){var k=it.extra?'__x':(it.sec||'📦');if(!bySec[k]){bySec[k]=[];order.push(k)}bySec[k].push(it)});
+  order.sort(function(a,b){return a==='__x'?-1:b==='__x'?1:0});
+  order.forEach(function(k){
+    var s=document.createElement('div');s.className='sec';
+    var h=document.createElement('h2');h.textContent=k==='__x'?t('extra'):k;s.appendChild(h);
+    bySec[k].forEach(function(it){s.appendChild(row(it))});
+    host.appendChild(s);
+  });
+  refresh();
+}
+function row(it){
+  var d=document.createElement('div');d.className='item'+(it.done?' done':'')+(it.extra?' extra':'');
+  var cb=document.createElement('input');cb.type='checkbox';cb.checked=it.done;
+  cb.onchange=function(){it.done=cb.checked;d.classList.toggle('done',it.done);save();refresh()};
+  var info=document.createElement('div');info.className='info';
+  var nm=document.createElement('span');nm.className='nm';nm.textContent=it.name;info.appendChild(nm);
+  var m=[it.brand,it.cat&&it.cat!==it.name?it.cat:'',it.code?'📦 '+it.code:''].filter(Boolean).join(' · ');
+  if(m){var mm=document.createElement('span');mm.className='meta';mm.textContent=m;info.appendChild(mm)}
+  var r=document.createElement('div');r.className='right';
+  var q=document.createElement('div');q.className='qty';
+  var mi=document.createElement('button');mi.type='button';mi.textContent='−';
+  var qi=document.createElement('input');qi.type='number';qi.inputMode='decimal';qi.step='any';qi.min='0';qi.value=it.qty;
+  var pl=document.createElement('button');pl.type='button';pl.textContent='+';
+  function setq(v){v=Math.max(0,Math.round(v*1000)/1000);it.qty=v;qi.value=v;save();refresh()}
+  mi.onclick=function(){setq((+qi.value||0)-1)};pl.onclick=function(){setq((+qi.value||0)+1)};
+  qi.oninput=function(){it.qty=Math.max(0,+qi.value||0);save();refresh()};qi.onfocus=function(){qi.select()};
+  q.appendChild(mi);q.appendChild(qi);q.appendChild(pl);
+  var p=document.createElement('div');p.className='pr';
+  var pi=document.createElement('input');pi.type='number';pi.inputMode='decimal';pi.step='0.01';pi.min='0';pi.placeholder='0.00';pi.value=it.price?f2(it.price):'';
+  pi.oninput=function(){it.price=Math.max(0,+pi.value||0);save();refresh()};pi.onfocus=function(){pi.select()};
+  var cu=document.createElement('span');cu.className='cur';cu.textContent=D.curr;
+  p.appendChild(pi);p.appendChild(cu);
+  var sub=document.createElement('span');sub.className='sub';
+  r.appendChild(q);r.appendChild(p);r.appendChild(sub);
+  if(it.extra){var x=document.createElement('button');x.className='del';x.textContent='🗑';x.onclick=function(){S.items=S.items.filter(function(z){return z!==it});save();build()};r.appendChild(x)}
+  d.appendChild(cb);d.appendChild(info);d.appendChild(r);
+  rows[it.id]={sub:sub};
+  return d;
+}
+function refresh(){
+  var pay=0,est=0,n=0,a=0;
+  S.items.forEach(function(it){
+    var s=it.price*it.qty;est+=s;n++;if(it.done){pay+=s;a++}
+    var r=rows[it.id];if(r)r.sub.textContent=it.price?f2(s)+' '+D.curr:'—';
+  });
+  $('tpay').textContent=f2(pay)+' '+D.curr;$('test').textContent=f2(est)+' '+D.curr;
+  $('cnt').textContent=t('cnt',{a:a,b:n});$('prog').style.width=(n?a/n*100:0)+'%';
+  $('sub').textContent=t('sub',{n:n,d:D.date});
+}
+function applyI18n(){
+  $('ttl').textContent=t('ttl');$('addbtn').textContent=t('add');
+  $('lpay').textContent=t('pay');$('lest').textContent=t('est');$('fin').textContent=t('fin');
+  $('dadd_t').textContent=t('addt');$('l_nm').textContent=t('nm');$('l_q').textContent=t('q');$('l_p').textContent=t('p');
+  $('sc_t').textContent=t('stt');$('sc_l').textContent=t('scl');$('sc_done').textContent=t('scd');$('sc_photo').textContent=t('scp');
+  $('a_c').textContent=t('cancel');$('a_ok').textContent=t('ok');
+  $('dfin_t').textContent=t('fint');$('l_mem').textContent=t('mem');$('l_sto').textContent=t('sto');$('l_dat').textContent=t('dat');
+  $('l_pc').textContent=t('pc');$('l_pin').textContent=t('pin');$('f_help').textContent=t('help');
+  $('f_c').textContent=t('cancel');$('f_cp').textContent=t('copy');$('f_send').textContent=t('send');
+  var dl=$('dl_names');D.items.forEach(function(i){var o=document.createElement('option');o.value=i.name;dl.appendChild(o)});
+}
+// ---- ajout d'un article imprevu
+$('addbtn').onclick=function(){$('a_nm').value='';$('a_q').value='1';$('a_p').value='';$('dadd').showModal();setTimeout(function(){$('a_nm').focus()},50)};
+$('a_c').onclick=function(){$('dadd').close()};
+$('a_ok').onclick=function(){
+  var nm=$('a_nm').value.replace(/\s+/g,' ').trim();if(!nm){toast(t('noname'));return}
+  var known=D.items.filter(function(i){return i.name.toLowerCase()===nm.toLowerCase()})[0];
+  var p=+$('a_p').value||(known?+known.price:0)||0;
+  S.items.push({id:D.list_id+'-x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nm.slice(0,120),brand:'',qty:Math.max(0.001,+$('a_q').value||1),price:p,est:0,cat:'',code:'',sec:'',extra:true,done:true});
+  save();$('dadd').close();build();
+};
+// ---- scan code-barres
+var LIB='html5-qrcode.min.js',scanner=null,lastCode='',lastAt=0;
+function beep(){try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}}
+function withLib(cb){
+  if(window.Html5Qrcode)return cb();
+  var sc=document.createElement('script');sc.src=LIB;sc.onload=cb;sc.onerror=function(){$('lastscan').textContent=t('nolib')};document.head.appendChild(sc);
+}
+function lookupName(code,it){
+  if(!navigator.onLine||!/^\d{8,14}$/.test(code))return;
+  fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands').then(function(r){return r.json()}).then(function(d){
+    if(!d||d.status!==1||!d.product||!(d.product.product_name||'').trim())return;
+    var nm=d.product.product_name.trim(),br=(d.product.brands||'').split(',')[0].trim();
+    if(br&&nm.toLowerCase().indexOf(br.toLowerCase())<0)nm+=' '+br;
+    if(it.name===it.code){it.name=nm.slice(0,120);save();build()}
+  }).catch(function(){});
+}
+function onCode(raw){
+  var code=String(raw||'').replace(/\s+/g,'').slice(0,64);if(!code)return;
+  var now=Date.now(),again=code===lastCode&&now-lastAt<2500;lastCode=code;lastAt=now;if(again)return;
+  var it=S.items.filter(function(i){return i.code===code})[0],msg;
+  if(it){it.done=true;msg=it.name+' — '+t('sfound')}
+  else{
+    var known=D.items.filter(function(i){return i.code===code})[0];
+    it={id:D.list_id+'-x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:code,brand:'',qty:1,price:0,est:0,cat:'',code:code,sec:'',extra:true,done:true};
+    S.items.push(it);lookupName(code,it);msg=code+' — '+t('snew');
+  }
+  beep();save();build();$('lastscan').textContent='✓ '+msg;
+}
+function stopScan(){var s0=scanner;scanner=null;if(s0){try{s0.stop().then(function(){s0.clear()},function(){})}catch(e){}}}
+function startLive(){
+  if(!(window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('lastscan').textContent=t('nocam');return}
+  var F=window.Html5QrcodeSupportedFormats;
+  var fm=F?[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE]:undefined;
+  try{scanner=new Html5Qrcode('reader',{formatsToSupport:fm,useBarCodeDetectorIfSupported:true,verbose:false})}catch(e){scanner=new Html5Qrcode('reader')}
+  scanner.start({facingMode:'environment'},{fps:10,aspectRatio:1.333,disableFlip:true},onCode,function(){}).catch(function(){scanner=null;$('lastscan').textContent=t('nocam')});
+}
+$('scbtn').onclick=function(){$('lastscan').textContent='';$('sc_code').value='';lastCode='';$('dscan').showModal();withLib(startLive)};
+$('sc_done').onclick=function(){stopScan();$('dscan').close()};
+$('dscan').addEventListener('close',stopScan);
+$('sc_add').onclick=function(){onCode($('sc_code').value);$('sc_code').value=''};
+$('sc_code').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('sc_add').click()}});
+$('sc_photo').onclick=function(){$('sc_file').click()};
+$('sc_file').onchange=function(){
+  var f=this.files&&this.files[0];this.value='';if(!f)return;
+  withLib(function(){
+    stopScan();var h=new Html5Qrcode('reader');
+    h.scanFile(f,false).then(function(c){lastCode='';onCode(c);try{h.clear()}catch(e){}}).catch(function(){$('lastscan').textContent='✗';try{h.clear()}catch(e){}});
+  });
+};
+// ---- terminer / envoyer
+function chosen(){return S.items.filter(function(i){return i.done&&i.qty>0})}
+$('fin').onclick=function(){
+  var c=chosen();if(!c.length){toast(t('nothing'));return}
+  var tot=0,z=0;c.forEach(function(i){tot+=i.price*i.qty;if(!i.price)z++});
+  $('f_sum').textContent=t('sum',{n:c.length,t:f2(tot)+' '+D.curr});
+  var u=S.items.length-c.length;
+  $('f_unb').textContent=(u>0?t('unb',{u:u})+' ':'')+(z>0?t('noprice',{z:z}):'');
+  $('f_unb').className='note'+(z>0?' warn':'');
+  var ms=$('f_mem');ms.textContent='';
+  var o0=document.createElement('option');o0.value='';o0.textContent=t('none');ms.appendChild(o0);
+  D.members.forEach(function(m){var o=document.createElement('option');o.value=m.name;o.textContent=(m.emoji?m.emoji+' ':'')+m.name;ms.appendChild(o)});
+  var gm='';try{gm=localStorage.getItem('masroofi_me')||''}catch(e){}
+  ms.value=S.member||gm||D.me||'';
+  var dl=$('dl_stores');dl.textContent='';(D.stores||[]).forEach(function(s){var o=document.createElement('option');o.value=s;dl.appendChild(o)});
+  $('f_sto').value=S.store||'';$('f_dat').value=S.date||today();
+  $('f_host').value=S.host||'';$('f_port').value=S.port||8765;$('f_pin').value=S.pin||'';
+  $('dfin').showModal();
+};
+$('f_c').onclick=function(){$('dfin').close()};
+function summaryText(){
+  var c=chosen(),tot=0;
+  var lines=c.map(function(i){tot+=i.price*i.qty;return '• '+i.name+' ×'+i.qty+(i.price?' = '+f2(i.price*i.qty):'')});
+  return $('f_dat').value+(S.store?' · '+S.store:'')+'\n'+lines.join('\n')+'\n= '+f2(tot)+' '+D.curr;
+}
+function grab(){S.member=$('f_mem').value;try{if(S.member)localStorage.setItem('masroofi_me',S.member)}catch(e){}S.store=$('f_sto').value.trim();S.date=$('f_dat').value||today();
+  S.host=$('f_host').value.trim();S.port=$('f_port').value.trim()||'8765';S.pin=$('f_pin').value.trim();save()}
+$('f_cp').onclick=function(){
+  grab();var tx=summaryText();
+  (navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(function(){toast(t('copied'))},function(){
+    var ta=document.createElement('textarea');ta.value=tx;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast(t('copied'))}catch(e){}ta.remove()});
+};
+$('f_send').onclick=function(){
+  grab();
+  if(!S.host||!S.pin){toast(t('needpc'));return}
+  var host=S.host.replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(host.indexOf(':')<0)host+=':'+S.port;
+  var payload={back:location.origin+location.pathname,kind:'purchase',batch_id:D.list_id,pin:S.pin,lang:D.lang,member:S.member,store:S.store,date:S.date,
+    items:chosen().map(function(i){return{id:i.id,name:i.name,qty:i.qty,price:i.price,category:i.cat&&i.cat!==i.name?i.cat:'',code:i.code,extra:i.extra}})};
+  var b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  location.href='http://'+host+'/r#'+b64;
+};
+applyI18n();build();
+window.__masroofi_state=function(){return S};
+};
+</script>
+<script>
+(function(){
+function show(m){document.body.textContent='';var p=document.createElement('p');p.style.cssText='padding:30px;font:16px system-ui;text-align:center';p.textContent=m;document.body.appendChild(p)}
+function b2u(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function go(d){window.__D=d;try{localStorage.setItem('masroofi_list_last',JSON.stringify(d))}catch(e){}window.__run()}
+var h=location.hash.slice(1);
+if(h.indexOf('z.')===0){
+  if(!window.DecompressionStream){show('Navigateur trop ancien / Browser too old (iOS 16.4+, Chrome 80+)');return}
+  new Response(new Blob([b2u(h.slice(2))]).stream().pipeThrough(new DecompressionStream('deflate'))).text()
+    .then(function(t){go(JSON.parse(t))}).catch(function(){show('Lien invalide / Invalid link')});
+}else{
+  var last=null;try{last=JSON.parse(localStorage.getItem('masroofi_list_last')||'null')}catch(e){}
+  if(last&&last.items)go(last);else show('Ouvrez le lien reçu par email / Open the link from the email')
+}
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+})();
+</script></body></html>

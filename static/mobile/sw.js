@@ -1,6 +1,6 @@
 // Service worker : fonctionne hors-ligne (cache de l'app, mise a jour en arriere-plan)
-const V = 'masroofi-mobile-v3';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'html5-qrcode.min.js'];
+const V = 'masroofi-mobile-v4';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'html5-qrcode.min.js', 'list.html'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
