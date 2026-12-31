@@ -63,6 +63,11 @@ dialog p{font-size:13px;color:var(--mut);margin:12px 0 0}
 dialog .row2{margin-top:16px}
 dialog .row2 button.pri{background:var(--pri);color:var(--pri-tx);border:0;font-weight:700}
 [dir=rtl] li .x{margin-inline-start:auto}
+.scan{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:12px;width:50px;font-size:22px}
+li .cd{display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:start}
+#reader{width:100%;min-height:240px;border-radius:12px;overflow:hidden;background:#000}
+#lastscan{margin:10px 0 0;min-height:22px;font-weight:600;text-align:center;overflow-wrap:anywhere}
+#manual{display:flex;gap:8px;margin-top:10px}#manual input{flex:1}#manual button{border:0;border-radius:10px;background:var(--pri);color:var(--pri-tx);padding:0 14px;font-weight:700}
 </style>
 </head>
 <body>
@@ -78,6 +83,7 @@ dialog .row2 button.pri{background:var(--pri);color:var(--pri-tx);border:0;font-
     <input class="f" id="name" list="hist" enterkeyhint="done" autocapitalize="sentences">
     <datalist id="hist"></datalist>
     <div class="qty"><button type="button" id="qm">−</button><span id="qv">1</span><button type="button" id="qp">+</button></div>
+    <button class="scan" type="button" id="bscan" aria-label="scan">📷</button>
     <button class="go" type="submit" aria-label="add">+</button>
   </div>
 </form>
@@ -115,6 +121,15 @@ dialog .row2 button.pri{background:var(--pri);color:var(--pri-tx);border:0;font-
   <div class="row2"><button type="button" id="dcancel"></button><button type="button" class="pri" id="dsave"></button></div>
 </dialog>
 
+<dialog id="sdlg">
+  <h2 id="stitle"></h2>
+  <div id="reader"></div>
+  <div id="lastscan"></div>
+  <div id="manual"><input id="mcode" inputmode="numeric" autocomplete="off"><button type="button" id="madd">+</button></div>
+  <p id="shelp"></p>
+  <div class="row2"><button type="button" class="pri" id="sdone"></button></div>
+</dialog>
+
 <script>
 (function(){
 'use strict';
@@ -126,21 +141,21 @@ var I18N={
   sent:'✓ envoyé',nothing:'Rien à envoyer',copied:'Liste copiée',sentn:'envoyé(s) au PC ✓',confirm:'Vider toute la liste ?',
   set:'Réglages',lhost:'Adresse du PC (affichée dans Masroofi)',lpin:'Code PIN (affiché dans Masroofi)',lport:'Port',lme:'Mon nom (propriétaire de ce téléphone)',llang:'Langue',
   cancel:'Annuler',save:'Enregistrer',help:'Dans Masroofi : onglet Courses → « Sync mobile ». Le téléphone et le PC doivent être sur le même Wi-Fi. Votre nom est enregistré avec chaque dépense envoyée.',
-  needcfg:'Renseignez l’adresse et le PIN du PC.',ios:'Pour installer : touchez Partager puis « Sur l’écran d’accueil ».',install:'Installer',needme:'Indiquez votre nom dans les réglages (qui dépense).',total:'Total : {t} · {n} dépense(s) à envoyer',needamt:'Saisissez un nom et un montant'},
+  needcfg:'Renseignez l’adresse et le PIN du PC.',ios:'Pour installer : touchez Partager puis « Sur l’écran d’accueil ».',install:'Installer',needme:'Indiquez votre nom dans les réglages (qui dépense).',total:'Total : {t} · {n} dépense(s) à envoyer',needamt:'Saisissez un nom et un montant',stitle:'📷 Scanner un code-barres',shelp:'Visez le code-barres : chaque produit est ajouté à la liste (scannez plusieurs fois pour la quantité). Le nom est cherché automatiquement.',sdone:'Terminé',mph:'Ou tapez le code',scanadded:'ajouté',nocam:'Caméra indisponible (autorisez-la, ouvrez en HTTPS)',nolib:'Scanner non chargé : connectez-vous une fois à Internet'},
  en:{title:'Masroofi',tbuy:'🛒 To buy',texp:'💸 Expenses',ph:'Item to buy…',eph:'Expense (e.g. coffee, fuel…)',amt:'Amount',
   send:'📤 Send to PC',copy:'📋 Copy',clear:'🗑 Clear',emptyb:'Nothing to buy yet.\nAdd an item above.',
   emptye:'No expenses noted.\nNote what you already paid: it will be added to expenses after you confirm on the PC.',
   sent:'✓ sent',nothing:'Nothing to send',copied:'List copied',sentn:'sent to PC ✓',confirm:'Clear the whole list?',
   set:'Settings',lhost:'PC address (shown in Masroofi)',lpin:'PIN (shown in Masroofi)',lport:'Port',lme:'My name (owner of this phone)',llang:'Language',
   cancel:'Cancel',save:'Save',help:'In Masroofi: Shopping tab → “Mobile sync”. Phone and PC must be on the same Wi-Fi. Your name is saved with every expense you send.',
-  needcfg:'Enter the PC address and PIN.',ios:'To install: tap Share then “Add to Home Screen”.',install:'Install',needme:'Enter your name in settings (who is spending).',total:'Total: {t} · {n} expense(s) to send',needamt:'Enter a name and an amount'},
+  needcfg:'Enter the PC address and PIN.',ios:'To install: tap Share then “Add to Home Screen”.',install:'Install',needme:'Enter your name in settings (who is spending).',total:'Total: {t} · {n} expense(s) to send',needamt:'Enter a name and an amount',stitle:'📷 Scan a barcode',shelp:'Aim at the barcode: each product is added to the list (scan again for more quantity). The name is looked up automatically.',sdone:'Done',mph:'Or type the code',scanadded:'added',nocam:'Camera unavailable (allow it, open over HTTPS)',nolib:'Scanner not loaded: connect to the Internet once'},
  ar:{title:'مصروفي',tbuy:'🛒 للشراء',texp:'💸 المصاريف',ph:'أضف غرضاً للشراء…',eph:'مصروف (قهوة، وقود…)',amt:'المبلغ',
   send:'📤 إرسال إلى الحاسوب',copy:'📋 نسخ',clear:'🗑 مسح',emptyb:'لا شيء للشراء الآن.\nأضف غرضاً بالأعلى.',
   emptye:'لا مصاريف مسجلة.\nسجّل ما دفعته فعلاً: تُضاف إلى المصاريف بعد تأكيدها على الحاسوب.',
   sent:'✓ أُرسل',nothing:'لا شيء للإرسال',copied:'تم النسخ',sentn:'أُرسل إلى الحاسوب ✓',confirm:'مسح القائمة كاملة؟',
   set:'الإعدادات',lhost:'عنوان الحاسوب (يظهر في Masroofi)',lpin:'رمز PIN (يظهر في Masroofi)',lport:'المنفذ',lme:'اسمي (صاحب هذا الهاتف)',llang:'اللغة',
   cancel:'إلغاء',save:'حفظ',help:'في Masroofi: تبويب التسوق ← «مزامنة الهاتف». يجب أن يكون الهاتف والحاسوب على نفس شبكة Wi-Fi. يُسجَّل اسمك مع كل مصروف ترسله.',
-  needcfg:'أدخل عنوان الحاسوب ورمز PIN.',ios:'للتثبيت: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».',install:'تثبيت',needme:'أدخل اسمك في الإعدادات (من ينفق).',total:'المجموع: {t} · {n} مصروف للإرسال',needamt:'أدخل الاسم والمبلغ'}
+  needcfg:'أدخل عنوان الحاسوب ورمز PIN.',ios:'للتثبيت: اضغط مشاركة ثم «إضافة إلى الشاشة الرئيسية».',install:'تثبيت',needme:'أدخل اسمك في الإعدادات (من ينفق).',total:'المجموع: {t} · {n} مصروف للإرسال',needamt:'أدخل الاسم والمبلغ',stitle:'📷 مسح باركود',shelp:'وجّه الكاميرا نحو الباركود: يُضاف كل منتج إلى القائمة (امسح مجدداً لزيادة الكمية). يُبحث عن الاسم تلقائياً.',sdone:'تم',mph:'أو اكتب الرمز',scanadded:'أُضيف',nocam:'الكاميرا غير متاحة (اسمح بها، افتح عبر HTTPS)',nolib:'الماسح غير محمّل: اتصل بالإنترنت مرة واحدة'}
 };
 var state={tab:'buy',items:[],exp:[],hist:[],ehist:[],members:[],me:'',cfg:{host:'',port:'8765',pin:'',lang:''}};
 var qty=1,deferredPrompt=null;
@@ -166,6 +181,7 @@ function applyLang(){
   $('name').placeholder=t('ph');$('ename').placeholder=t('eph');$('eamt').placeholder=t('amt');
   $('copy').textContent=t('copy');$('clear').textContent=t('clear');
   $('dtitle').textContent=t('set');$('lhost').textContent=t('lhost');$('lpin').textContent=t('lpin');$('lport').textContent=t('lport');
+  $('stitle').textContent=t('stitle');$('shelp').textContent=t('shelp');$('sdone').textContent=t('sdone');$('mcode').placeholder=t('mph');
   $('lme').textContent=t('lme');$('llang').textContent=t('llang');
   $('dhelp').textContent=t('help');$('dcancel').textContent=t('cancel');$('dsave').textContent=t('save');
 }
@@ -183,6 +199,7 @@ function render(){
   arr.forEach(function(it){
     var li=document.createElement('li');if(it.sent)li.className='sent';
     var n=document.createElement('span');n.className='n';n.textContent=it.name;
+    if(buy&&it.code&&it.code!==it.name){var cd=document.createElement('small');cd.className='cd';cd.textContent='▮ '+it.code;n.appendChild(cd)}
     if(!buy){var sm=document.createElement('small');sm.textContent=it.date||'';n.appendChild(sm)}
     li.appendChild(n);
     if(it.sent){var s=document.createElement('span');s.className='s';s.textContent=t('sent');li.appendChild(s)}
@@ -228,11 +245,48 @@ function send(){
   var host=c.host.trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');
   if(host.indexOf(':')<0)host+=':'+(c.port||'8765');
   var payload={pin:String(c.pin).trim(),lang:lang(),back:location.origin+location.pathname,kind:buy?'list':'expense',
-    items:buy?arr.map(function(i){return{id:i.id,name:i.name,qty:i.qty}})
+    items:buy?arr.map(function(i){return{id:i.id,name:i.name,qty:i.qty,code:i.code||''}})
              :arr.map(function(i){return{id:i.id,name:i.name,qty:1,price:i.amount,date:i.date,member:state.me||i.member||''}})};
   var b64=btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   location.href='http://'+host+'/r#'+b64;
 }
+
+var scanner=null,lastCode='',lastAt=0;
+function beep(){try{if(navigator.vibrate)navigator.vibrate(60);var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.frequency.value=1000;o.connect(a.destination);o.start();setTimeout(function(){o.stop();a.close()},90)}catch(e){}}
+function lookupName(code,id){
+  if(!navigator.onLine||!/^\d{8,14}$/.test(code))return;
+  var ctl=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ctl)ctl.abort()},6000);
+  fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,brands,quantity',ctl?{signal:ctl.signal}:{})
+   .then(function(r){return r.json()}).then(function(d){
+    clearTimeout(tm);if(!d||d.status!==1||!d.product)return;
+    var p=d.product,nm=(p.product_name||'').trim();if(!nm)return;
+    var br=(p.brands||'').split(',')[0].trim();if(br&&nm.toLowerCase().indexOf(br.toLowerCase())<0)nm=nm+' '+br;
+    state.items.forEach(function(i){if(i.id===id&&i.name===i.code){i.name=nm.slice(0,120)}});save();render();
+  }).catch(function(){});
+}
+function onCode(raw){
+  var code=String(raw||'').replace(/\s+/g,'').slice(0,64);if(!code)return;
+  var now=Date.now(),again=code===lastCode&&now-lastAt<2500;lastCode=code;lastAt=now;if(again)return;
+  var ex=state.items.filter(function(i){return !i.sent&&i.code===code})[0];
+  if(ex){ex.qty=Math.min(99,ex.qty+1)}else{ex={id:uid(),name:code,code:code,qty:1,sent:false};state.items.push(ex);lookupName(code,ex.id)}
+  beep();save();render();$('lastscan').textContent='✓ '+(ex.name||code)+(ex.qty>1?' ×'+ex.qty:'')+' — '+t('scanadded');
+}
+function stopScan(){var s=scanner;scanner=null;if(s){try{s.stop().then(function(){s.clear()},function(){})}catch(e){}}}
+function openScan(){
+  $('lastscan').textContent='';$('mcode').value='';lastCode='';
+  $('sdlg').showModal();
+  if(!window.Html5Qrcode){var sc=document.createElement('script');sc.src='html5-qrcode.min.js';sc.onload=startScan;sc.onerror=function(){$('lastscan').textContent=t('nolib')};document.head.appendChild(sc);return}
+  startScan();
+}
+function startScan(){
+  if(!window.Html5Qrcode){$('lastscan').textContent=t('nolib');return}
+  var F=window.Html5QrcodeSupportedFormats;
+  var fm=F?[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE]:undefined;
+  try{scanner=new Html5Qrcode('reader',{formatsToSupport:fm,useBarCodeDetectorIfSupported:true,verbose:false})}catch(e){scanner=new Html5Qrcode('reader')}
+  scanner.start({facingMode:'environment'},{fps:10,aspectRatio:1.333,disableFlip:true},onCode,function(){})
+   .catch(function(){scanner=null;$('lastscan').textContent=t('nocam')});
+}
+function closeScan(){stopScan();$('sdlg').close()}
 
 function copyList(){
   var buy=state.tab==='buy';
@@ -293,6 +347,9 @@ $('tab_exp').onclick=function(){state.tab='exp';save();render()};
 $('addbuy').addEventListener('submit',addBuy);$('addexp').addEventListener('submit',addExp);
 $('qm').onclick=function(){qty=Math.max(1,qty-1);$('qv').textContent=qty};
 $('qp').onclick=function(){qty=Math.min(99,qty+1);$('qv').textContent=qty};
+$('bscan').onclick=openScan;$('sdone').onclick=closeScan;$('sdlg').addEventListener('close',stopScan);
+$('madd').onclick=function(){onCode($('mcode').value);$('mcode').value=''};
+$('mcode').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();$('madd').click()}});
 $('send').onclick=send;$('copy').onclick=copyList;
 $('clear').onclick=function(){var k=state.tab==='buy'?'items':'exp';if(state[k].length&&confirm(t('confirm'))){state[k]=[];save();render()}};
 $('bset').onclick=openSettings;$('dsave').onclick=saveSettings;$('dcancel').onclick=function(){$('dlg').close()};
