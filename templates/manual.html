@@ -34,6 +34,13 @@
   .navbar a{color:#cfe0ff !important;text-decoration:none;font-size:.9rem;font-weight:600;display:inline-block !important;padding:0;margin:0;background:none !important}
   .navbar a:hover{color:#ffffff}
   @media (max-width:800px){.layout{flex-direction:column}nav{width:100%;position:relative}}
+  figure.fig{margin:14px 0;text-align:center}
+  figure.fig img{max-width:100%;height:auto;border:1px solid #d5dbe8;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:6px;line-height:1.4}
+  .figrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:14px 0}
+  .figrow figure{margin:0;width:calc(50% - 14px);max-width:300px;text-align:center}
+  .figrow img{width:100%;height:auto;border:1px solid #d5dbe8;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+  @media print{nav,header{display:none}}
 </style>
 </head>
 <body>
@@ -72,6 +79,7 @@ if (bannerImg.complete) adjustNavSticky();
 <div class="layout">
   <nav>
     <div class="grp">Démarrage</div>
+    <a href="#tour">Tour de l'interface</a>
     <a href="#install">Installation &amp; activation</a>
     <a href="#settings">Réglages (langue, devise)</a>
 
@@ -113,6 +121,14 @@ if (bannerImg.complete) adjustNavSticky();
     <div class="grp">Recettes</div>
     <a href="#recipes">Recettes &amp; suggestions</a>
 
+    <div class="grp">Téléphone (nouveau)</div>
+    <a href="#mobile-app">Application mobile</a>
+    <a href="#wifi-sync">Sync Wi-Fi &amp; PIN</a>
+    <a href="#inbox">Reçus du mobile</a>
+    <a href="#mobile-scan">Scanner avec le téléphone</a>
+    <a href="#email-link">Liste par email (lien)</a>
+    <a href="#tray-update">Icône, mises à jour, À propos</a>
+
     <div class="grp">Autres</div>
     <a href="#budgets">Budgets</a>
     <a href="#prices">Comparer les prix entre magasins</a>
@@ -121,6 +137,21 @@ if (bannerImg.complete) adjustNavSticky();
   </nav>
 
   <main>
+
+    <section id="tour">
+      <h2>🧭 Tour de l'interface</h2>
+      <p>Masroofi s'organise en <b>12 onglets</b> en haut de la fenêtre. Le solde du mois et les boutons globaux (Importer, Exporter, Catégories, Budgets, Réglages…) restent toujours visibles en bas.</p>
+      <ul>
+        <li><b>Dépenses</b> — saisir et consulter les achats.</li>
+        <li><b>Courses</b> — liste d'achats, scan, envoi au téléphone.</li>
+        <li><b>Inventaire</b> et <b>My Stock</b> — produits et stock de la maison.</li>
+        <li><b>Recettes</b> — recettes et coût des ingrédients.</li>
+        <li><b>Budgets</b>, <b>Graphiques</b>, <b>Famille</b> — suivi financier.</li>
+        <li><b>Événements &amp; Projets</b>, <b>Contacts</b>, <b>Salaire &amp; Revenus</b>, <b>Médicaments</b>.</li>
+      </ul>
+      <figure class="fig"><img src="/static/manual/tab_expenses.png" alt="Dépenses" loading="lazy"><figcaption>Dépenses</figcaption></figure><figure class="fig"><img src="/static/manual/tab_shopping.png" alt="Courses" loading="lazy"><figcaption>Courses</figcaption></figure><figure class="fig"><img src="/static/manual/tab_inventory.png" alt="Inventaire" loading="lazy"><figcaption>Inventaire</figcaption></figure><figure class="fig"><img src="/static/manual/tab_family.png" alt="Famille — membres et budgets" loading="lazy"><figcaption>Famille — membres et budgets</figcaption></figure><figure class="fig"><img src="/static/manual/tab_mystock.png" alt="My Stock — stock de la maison" loading="lazy"><figcaption>My Stock — stock de la maison</figcaption></figure><figure class="fig"><img src="/static/manual/tab_meds.png" alt="Médicaments — rappels et stock" loading="lazy"><figcaption>Médicaments — rappels et stock</figcaption></figure><figure class="fig"><img src="/static/manual/tab_events.png" alt="Événements &amp; Projets" loading="lazy"><figcaption>Événements &amp; Projets</figcaption></figure><figure class="fig"><img src="/static/manual/tab_recipes.png" alt="Recettes" loading="lazy"><figcaption>Recettes</figcaption></figure>
+      <div class="tip">💡 Les captures de ce guide utilisent des données de démonstration.</div>
+    </section>
 
     <section id="install">
       <h2>🔑 Installation et activation</h2>
@@ -144,12 +175,14 @@ if (bannerImg.complete) adjustNavSticky();
         <li><b>Chemin de la base de données</b> — pointe vers un dossier OneDrive/Google Drive pour utiliser les mêmes données sur plusieurs PC</li>
         <li><b>Alertes au démarrage</b> — active/désactive l'alerte stock bas et l'avertissement budget</li>
       </ul>
+      <figure class="fig"><img src="/static/manual/dlg_settings.png" alt="Fenêtre Réglages : langue (AR/EN/FR), devise, chemin de la base de données, alertes au démarrage, convertisseur de devises, IA locale (Ollama) et OCR." loading="lazy"><figcaption>Fenêtre Réglages : langue (AR/EN/FR), devise, chemin de la base de données, alertes au démarrage, convertisseur de devises, IA locale (Ollama) et OCR.</figcaption></figure>
     </section>
 
     <section id="expenses">
       <h2>💸 Ajouter une dépense</h2>
       <p>Onglet <b>Expenses</b> → remplis le formulaire à gauche : code (ou scan), description, montant, catégorie, magasin, date, devise.</p>
       <p>Tu peux aussi assigner la dépense à un <b>membre de la famille</b> via l'onglet Family.</p>
+      <figure class="fig"><img src="/static/manual/tab_expenses.png" alt="Onglet Dépenses. À gauche : formulaire (code, description, prix, quantité, catégorie, magasin, date, membre) et recherche par dates. Au centre : la liste des dépenses. À droite : totaux et boutons (Modifier, Scanner Achat, Importer CSV, Exporter Excel…)." loading="lazy"><figcaption>Onglet Dépenses. À gauche : formulaire (code, description, prix, quantité, catégorie, magasin, date, membre) et recherche par dates. Au centre : la liste des dépenses. À droite : totaux et boutons (Modifier, Scanner Achat, Importer CSV, Exporter Excel…).</figcaption></figure><figure class="fig"><img src="/static/manual/dlg_member.png" alt="Clique sur un membre (onglet Famille) pour voir toutes ses dépenses et leur total." loading="lazy"><figcaption>Clique sur un membre (onglet Famille) pour voir toutes ses dépenses et leur total.</figcaption></figure>
     </section>
 
     <section id="weight">
@@ -166,11 +199,13 @@ if (bannerImg.complete) adjustNavSticky();
     <section id="scan-purchase">
       <h2>🧾 Session de scan — "ticket de caisse"</h2>
       <p>Bouton <b>🛒 Scan Purchase Session</b> (Expenses) : choisis le magasin une fois, puis scanne tous tes produits sans interruption. Double-clique sur une ligne pour corriger nom/prix/poids/quantité avant de confirmer.</p>
+      <figure class="fig"><img src="/static/manual/dlg_scansession.png" alt="Nouvelle session d'achat : choisis le magasin puis clique sur Démarrer. Les codes scannés sont regroupés en un seul ticket." loading="lazy"><figcaption>Nouvelle session d'achat : choisis le magasin puis clique sur Démarrer. Les codes scannés sont regroupés en un seul ticket.</figcaption></figure><figure class="fig"><img src="/static/manual/dlg_scanner.png" alt="La petite fenêtre scanner reste au premier plan pendant la session." loading="lazy"><figcaption>La petite fenêtre scanner reste au premier plan pendant la session.</figcaption></figure>
     </section>
 
     <section id="shopping">
       <h2>🛍️ Liste de courses</h2>
       <p>Onglet <b>Shopping</b> : ajoute des articles manuellement, depuis l'inventaire, ou par scan. Code couleur : 🟢 essentiel, 🔴 luxe, blanc = normal — pour repérer rapidement où économiser.</p>
+      <figure class="fig"><img src="/static/manual/tab_shopping.png" alt="Onglet Courses : ajout d'articles, recherche, liste au centre (code, article, marque, quantité, prix, magasin, origine « 📱 Mobile »), boutons à droite (Marquer acheté, Envoyer liste, Comparer prix, Sync mobile, Reçus du mobile…). Le total estimé est affiché en bas." loading="lazy"><figcaption>Onglet Courses : ajout d'articles, recherche, liste au centre (code, article, marque, quantité, prix, magasin, origine « 📱 Mobile »), boutons à droite (Marquer acheté, Envoyer liste, Comparer prix, Sync mobile, Reçus du mobile…). Le total estimé est affiché en bas.</figcaption></figure>
     </section>
 
     <section id="pos">
@@ -189,18 +224,21 @@ if (bannerImg.complete) adjustNavSticky();
       <p>Bouton <b>Email List</b> : envoie une page HTML interactive avec vraies cases à cocher, à ouvrir sur ton téléphone — coche au fur et à mesure dans le magasin. Chaque article affiche aussi son code-barres pour vérifier prix/disponibilité aux bornes en magasin.</p>
       <p>Bouton <b>PDF</b> génère une version imprimable avec cases ☐ à cocher à la main.</p>
       <p>Tu peux choisir <b>plusieurs destinataires</b> en même temps depuis ton carnet de Contacts, plus des adresses tapées manuellement si besoin.</p>
+      <figure class="fig"><img src="/static/manual/dlg_email.png" alt="Configuration de l'email : adresse, mot de passe d'application, serveur SMTP. Pour Gmail, utilise un mot de passe d'application." loading="lazy"><figcaption>Configuration de l'email : adresse, mot de passe d'application, serveur SMTP. Pour Gmail, utilise un mot de passe d'application.</figcaption></figure>
     </section>
 
     <section id="inventory">
       <h2>📦 Gérer l'inventaire</h2>
       <p>Formulaire d'ajout à gauche, liste au centre (Code + Nom), fiche détaillée à droite (photo, marque, catégorie, stock, prix). Clique une ligne pour l'afficher en grand.</p>
       <p>Boutons disponibles : Edit Item, Delete Selected (admin), Quick Edit Price, Adjust Stock, Stock Movements, Low Stock Alert, Add to Shopping, From Expenses (récupère les achats non encore en inventaire), Import/Export Excel, PDF Catalog (avec codes-barres).</p>
+      <figure class="fig"><img src="/static/manual/tab_inventory.png" alt="Onglet Inventaire : fiche produit à gauche, liste au centre, photo et détails à droite, boutons d'action en haut (Mouvements Stock, Alerte Stock Bas, Catalogue PDF…)." loading="lazy"><figcaption>Onglet Inventaire : fiche produit à gauche, liste au centre, photo et détails à droite, boutons d'action en haut (Mouvements Stock, Alerte Stock Bas, Catalogue PDF…).</figcaption></figure><figure class="fig"><img src="/static/manual/dlg_stockmov.png" alt="Mouvements de stock : historique des entrées/sorties filtrable par code article et par type." loading="lazy"><figcaption>Mouvements de stock : historique des entrées/sorties filtrable par code article et par type.</figcaption></figure><figure class="fig"><img src="/static/manual/dlg_lowstock.png" alt="Alerte stock bas : produits dont la quantité est inférieure ou égale au minimum défini." loading="lazy"><figcaption>Alerte stock bas : produits dont la quantité est inférieure ou égale au minimum défini.</figcaption></figure>
     </section>
 
     <section id="categories">
       <h2>🏷️ Catégories à profondeur illimitée</h2>
       <p>Plus de limite à 3 niveaux — chaque catégorie peut avoir autant de sous-niveaux que nécessaire.</p>
       <p>Gestion : menu <b>Tools → Manage Categories → Product Categories</b> — arbre complet avec Ajouter/Supprimer, import/export Excel par chemin complet (ex: <code>Alimentation &gt; Épicerie &gt; Pâtes</code>).</p>
+      <figure class="fig"><img src="/static/manual/dlg_categories.png" alt="Gestion des catégories : onglets Dépenses, Revenus, Magasins, Marques, Catégories de produits. « Usage Count » indique combien de fois chaque élément est utilisé." loading="lazy"><figcaption>Gestion des catégories : onglets Dépenses, Revenus, Magasins, Marques, Catégories de produits. « Usage Count » indique combien de fois chaque élément est utilisé.</figcaption></figure>
     </section>
 
     <section id="barcode">
@@ -222,6 +260,7 @@ if (bannerImg.complete) adjustNavSticky();
       <h2>👨‍👩‍👧 Comptes &amp; budgets des membres</h2>
       <p>Onglet <b>Family</b> : ajoute chaque membre avec un budget mensuel. Les budgets familiaux s'intègrent automatiquement dans le <b>Budget Summary</b> et les alertes salaire.</p>
       <p>Assigner une dépense à un membre : sélectionne-la dans Expenses, puis dans Family choisis le membre → <b>✔ Assign</b>.</p>
+      <figure class="fig"><img src="/static/manual/tab_family.png" alt="Onglet Famille : membres, budget mensuel, total dépensé et reste. Le bas de l'écran détaille les dépenses par membre." loading="lazy"><figcaption>Onglet Famille : membres, budget mensuel, total dépensé et reste. Le bas de l'écran détaille les dépenses par membre.</figcaption></figure>
     </section>
 
     <section id="login">
@@ -233,6 +272,7 @@ if (bannerImg.complete) adjustNavSticky();
         <li>👦 <b>Child</b> — Shopping + consultation de l'inventaire (ajout à la liste uniquement) + tableau de bord de son propre budget (restant à dépenser, dépenses récentes)</li>
       </ul>
       <p>Configurer le mot de passe d'un membre : Family → double-clic sur le membre → Edit.</p>
+      <figure class="fig"><img src="/static/manual/dlg_login.png" alt="Écran de connexion : choisis le membre puis Sign In (un code peut être demandé selon les droits)." loading="lazy"><figcaption>Écran de connexion : choisis le membre puis Sign In (un code peut être demandé selon les droits).</figcaption></figure>
     </section>
 
     <section id="salary-income">
@@ -246,6 +286,7 @@ if (bannerImg.complete) adjustNavSticky();
         <li><b>Graphique</b> d'évolution mensuelle (12 derniers mois)</li>
       </ul>
       <div class="tip">💡 Au premier lancement après mise à jour, ton ancien salaire unique est automatiquement converti en une source "Salary".</div>
+      <figure class="fig"><img src="/static/manual/tab_salary.png" alt="Onglet Salaire & Revenus : sources récurrentes, historique des versements et graphique de tendance." loading="lazy"><figcaption>Onglet Salaire & Revenus : sources récurrentes, historique des versements et graphique de tendance.</figcaption></figure>
     </section>
 
     <section id="one-time-income">
@@ -271,6 +312,7 @@ if (bannerImg.complete) adjustNavSticky();
         <li>Si tu coches "Besoin d'un prêt" → une entrée est créée dans la table des Prêts</li>
       </ul>
       <div class="warn">⚠️ Supprimer un événement supprime aussi son budget, son prêt lié, et ses tâches — pense à vérifier avant de confirmer.</div>
+      <figure class="fig"><img src="/static/manual/tab_events.png" alt="Onglet Événements & Projets : liste des événements, prestataires et réservations." loading="lazy"><figcaption>Onglet Événements & Projets : liste des événements, prestataires et réservations.</figcaption></figure>
     </section>
 
     <section id="vendors">
@@ -305,6 +347,7 @@ if (bannerImg.complete) adjustNavSticky();
         <li>Type de numéro : Mobile / Home / Work / WhatsApp / Other</li>
       </ul>
       <p>Dans <b>Shopping → Email List</b>, tu peux désormais sélectionner plusieurs destinataires directement depuis ce carnet de contacts (en plus d'adresses tapées manuellement).</p>
+      <figure class="fig"><img src="/static/manual/tab_contacts.png" alt="Onglet Contacts : fiche (prénom, nom, email), photo, numéros de téléphone multiples." loading="lazy"><figcaption>Onglet Contacts : fiche (prénom, nom, email), photo, numéros de téléphone multiples.</figcaption></figure>
     </section>
 
     <section id="contact-photo">
@@ -324,6 +367,7 @@ if (bannerImg.complete) adjustNavSticky();
         <li><b>Cook This!</b> sur une recette → vérifie le stock, ajoute automatiquement ce qui manque à la liste de courses</li>
         <li><b>Suggest Recipes</b> → analyse ton inventaire et propose les recettes réalisables, triées par % d'ingrédients déjà disponibles</li>
       </ul>
+      <figure class="fig"><img src="/static/manual/tab_recipes.png" alt="Onglet Recettes : recherche, liste, description, ingrédients et coût de la recette." loading="lazy"><figcaption>Onglet Recettes : recherche, liste, description, ingrédients et coût de la recette.</figcaption></figure>
     </section>
 
     <section id="budgets">
@@ -331,16 +375,107 @@ if (bannerImg.complete) adjustNavSticky();
       <p>Budgets par catégorie avec récurrence et réinitialisation automatique. Le <b>Budget Summary</b> combine budgets catégorie + budgets famille pour une vue d'ensemble.</p>
       <p>Chaque budget peut être dans <b>sa propre devise</b> (utile pour les budgets liés à un événement à l'étranger).
       ⚠️ Le total global combiné n'effectue pas encore de conversion entre devises différentes.</p>
+      <figure class="fig"><img src="/static/manual/dlg_budgetsum.png" alt="Résumé des budgets : budgets par catégorie, par membre, total général et « santé » du budget par rapport au salaire." loading="lazy"><figcaption>Résumé des budgets : budgets par catégorie, par membre, total général et « santé » du budget par rapport au salaire.</figcaption></figure>
     </section>
 
     <section id="prices">
       <h2>💰 Comparer les prix entre magasins</h2>
       <p>Chaque scan/achat avec un magasin sélectionné alimente un historique de prix. <b>Price Comparison</b> affiche, pour chaque produit, le magasin le moins cher (🟢) et le plus cher (🔴), avec l'économie potentielle.</p>
+      <figure class="fig"><img src="/static/manual/dlg_pricecmp.png" alt="Comparaison des prix par magasin : les économies potentielles s'affichent en bas." loading="lazy"><figcaption>Comparaison des prix par magasin : les économies potentielles s'affichent en bas.</figcaption></figure>
     </section>
 
     <section id="export">
       <h2>📤 Import / Export Excel</h2>
       <p>Disponible pour Inventory, Expenses, Income, Shopping List et Catégories. Pratique pour sauvegarder, modifier en masse dans Excel, ou migrer les données.</p>
+      <figure class="fig"><img src="/static/manual/dlg_import.png" alt="Fenêtre Importer : dépenses, revenus, liste de courses, budgets, facture PDF ou ticket (OCR)." loading="lazy"><figcaption>Fenêtre Importer : dépenses, revenus, liste de courses, budgets, facture PDF ou ticket (OCR).</figcaption></figure><figure class="fig"><img src="/static/manual/dlg_export.png" alt="Fenêtre Exporter : inventaire, dépenses, revenus ou liste de courses en Excel." loading="lazy"><figcaption>Fenêtre Exporter : inventaire, dépenses, revenus ou liste de courses en Excel.</figcaption></figure>
+    </section>
+
+
+
+    <section id="mobile-app">
+      <h2>📱 Application mobile (iPhone et Android)</h2>
+      <p>Masroofi a une petite application pour le téléphone : elle permet de préparer les courses et de noter les dépenses <b>sans PC</b>, puis de tout envoyer à Masroofi par le Wi-Fi de la maison. Rien à installer depuis un magasin d'applications.</p>
+      <h3>Installation</h3>
+      <ol>
+        <li>Dans le site, clique sur le bouton de l'application mobile (ou ouvre la page indiquée sur le site) depuis ton téléphone.</li>
+        <li><b>iPhone</b> (Safari) : bouton Partager → <b>Sur l'écran d'accueil</b>. <b>Android</b> (Chrome) : menu ⋮ → <b>Installer l'application</b>.</li>
+        <li>L'application fonctionne ensuite <b>hors connexion</b>.</li>
+      </ol>
+      <h3>Réglages ⚙️ — à faire une seule fois</h3>
+      <ol>
+        <li>Dans Masroofi, ouvre <b>Courses → 📱 Sync mobile</b> : la fenêtre affiche l'adresse du PC, le port et le code PIN (voir la section suivante).</li>
+        <li>Sur le téléphone, appuie sur ⚙️ et saisis l'<b>adresse du PC</b>, le <b>code PIN</b> et le <b>port</b>.</li>
+        <li>Saisis <b>ton nom</b> (propriétaire du téléphone) : il sera enregistré avec chaque dépense envoyée.</li>
+        <li>Choisis la langue (Français, English, العربية) puis Enregistrer.</li>
+      </ol>
+      <div class="figrow"><figure class="fig phones"><img src="/static/manual/m3_settings.png" alt="Réglages : adresse, PIN, port, nom, langue." loading="lazy"><figcaption>Réglages : adresse, PIN, port, nom, langue.</figcaption></figure><figure class="fig phones"><img src="/static/manual/m1_buy.png" alt="Onglet À acheter." loading="lazy"><figcaption>Onglet À acheter.</figcaption></figure></div>
+      <h3>Onglet « À acheter »</h3>
+      <p>Tape le nom d'un article, la quantité, puis <b>+</b>. Le bouton 📷 scanne un code-barres. Les lignes déjà envoyées sont marquées « envoyé ». Le bouton <b>Envoyer au PC</b> transmet la liste ; <b>Copier</b> la place dans le presse-papiers ; <b>Vider</b> efface la liste.</p>
+      <h3>Onglet « Dépenses »</h3>
+      <p>Saisis la description (ou scanne un code avec 📷), le montant et la date, puis <b>+</b>. Le total et le nombre de dépenses à envoyer s'affichent en bas.</p>
+      <div class="figrow"><figure class="fig phones"><img src="/static/manual/m2_expenses.png" alt="Onglet Dépenses." loading="lazy"><figcaption>Onglet Dépenses.</figcaption></figure></div>
+      <div class="warn">⚠️ Le téléphone et le PC doivent être sur le même réseau Wi-Fi, et Masroofi doit être ouvert (ou le serveur de synchronisation démarré) pour recevoir les données.</div>
+    </section>
+
+    <section id="wifi-sync">
+      <h2>📶 Synchronisation Wi-Fi (Sync mobile)</h2>
+      <p>Bouton <b>📱 Sync mobile</b> (onglet Courses). La fenêtre indique ce qu'il faut saisir dans l'application : <b>Adresse du PC</b>, <b>Port</b> (8765 par défaut) et <b>Code PIN</b>.</p>
+      <ul>
+        <li><b>Nouveau PIN</b> : génère un nouveau code (à refaire sur les téléphones).</li>
+        <li><b>Arrêter</b> / <b>Démarrer</b> : coupe ou relance le serveur.</li>
+        <li><b>Démarrer automatiquement avec Masroofi</b> : recommandé.</li>
+        <li>Le compteur « reçu(s) depuis le lancement » indique les envois déjà reçus.</li>
+      </ul>
+      <figure class="fig"><img src="/static/manual/dlg_sync.png" alt="Fenêtre Sync mobile : valeurs à saisir sur le téléphone." loading="lazy"><figcaption>Fenêtre Sync mobile : valeurs à saisir sur le téléphone.</figcaption></figure>
+      <div class="tip">💡 Si le port est déjà utilisé, Masroofi l'indique : ferme l'autre programme ou change de port.</div>
+    </section>
+
+    <section id="inbox">
+      <h2>📥 Reçus du mobile — vérifier et valider</h2>
+      <p>Tout ce que le téléphone envoie arrive dans la fenêtre <b>📥 Reçus du mobile</b> (le bouton affiche le nombre de lignes en attente). Rien n'est ajouté à tes dépenses avant ta validation.</p>
+      <ol>
+        <li>Corrige si besoin : date, membre, article, quantité, prix, catégorie, magasin.</li>
+        <li>« Pour toutes les lignes » applique d'un coup une catégorie, un magasin ou un membre.</li>
+        <li>Décoche les lignes à ignorer.</li>
+        <li><b>✅ Valider les lignes cochées</b> : elles sont ajoutées aux dépenses. <b>🗑 Rejeter</b> les supprime de la boîte.</li>
+      </ol>
+      <p>La colonne « Reçu de » indique l'origine : <i>dépense</i> saisie sur le téléphone, ou <i>liste</i> (courses terminées, avec le nom de la personne).</p>
+      <figure class="fig"><img src="/static/manual/dlg_inbox.png" alt="Fenêtre Reçus du mobile : vérification des lignes avant validation." loading="lazy"><figcaption>Fenêtre Reçus du mobile : vérification des lignes avant validation.</figcaption></figure>
+      <div class="tip">💡 Si un code-barres est envoyé, Masroofi retrouve le nom, la marque et le dernier prix connus (inventaire ou achats précédents).</div>
+    </section>
+
+    <section id="mobile-scan">
+      <h2>🔍 Scanner un code-barres avec le téléphone</h2>
+      <p>Dans l'application (onglets « À acheter » et « Dépenses ») comme dans la page de liste envoyée par email, le bouton <b>📷</b> ouvre la caméra.</p>
+      <ol>
+        <li>Autorise l'accès à la caméra.</li>
+        <li>Place le code dans le cadre : il est reconnu automatiquement et l'article est ajouté. Scanne plusieurs fois pour augmenter la quantité.</li>
+        <li>Le nom du produit est cherché en ligne ; à défaut, le code est utilisé comme nom et Masroofi le complète à la réception.</li>
+        <li>Pas de caméra disponible ? Saisis le code à la main ou prends-le en photo.</li>
+      </ol>
+      <div class="figrow"><figure class="fig phones"><img src="/static/manual/m4_scan.png" alt="Scanner de code-barres dans l'application." loading="lazy"><figcaption>Scanner de code-barres dans l'application.</figcaption></figure></div>
+    </section>
+
+    <section id="email-link">
+      <h2>🔗 Liste de courses par email (lien et page interactive)</h2>
+      <p>Depuis l'onglet Courses, <b>Envoyer Liste</b> envoie un email avec un grand bouton vert <b>« 📱 Ouvrir la liste »</b> (et la liste en pièce jointe au cas où). Le lien ouvre une page dans le navigateur du téléphone :</p>
+      <ul>
+        <li>Articles classés par rayon, avec cases à cocher, quantité et prix modifiables.</li>
+        <li>Le bandeau du bas affiche <b>« À PAYER »</b> pour les articles cochés et l'estimation du tout.</li>
+        <li><b>+ Article</b> ajoute un article imprévu ; <b>📷</b> scanne un code.</li>
+        <li><b>Terminer et envoyer</b> : choisis qui a payé, le magasin, la date, puis envoie à Masroofi. Les articles non cochés ne sont pas envoyés.</li>
+      </ul>
+      <div class="figrow"><figure class="fig phones"><img src="/static/manual/l1_list.png" alt="La liste reçue par email : cases à cocher et total « À payer »." loading="lazy"><figcaption>La liste reçue par email : cases à cocher et total « À payer ».</figcaption></figure><figure class="fig phones"><img src="/static/manual/l2_add.png" alt="Ajout d'un article imprévu." loading="lazy"><figcaption>Ajout d'un article imprévu.</figcaption></figure><figure class="fig phones"><img src="/static/manual/l4_finish.png" alt="Terminer et envoyer à Masroofi." loading="lazy"><figcaption>Terminer et envoyer à Masroofi.</figcaption></figure></div>
+      <div class="warn">⚠️ Le lien contient le code PIN de ton PC : ne transfère pas cet email à d'autres personnes.</div>
+    </section>
+
+    <section id="tray-update">
+      <h2>🔔 Icône de notification, mises à jour et À propos</h2>
+      <ul>
+        <li><b>Icône près de l'horloge</b> : en réduisant Masroofi, il continue de tourner en arrière-plan (pour recevoir le mobile). Clic droit → <b>Ouvrir Masroofi</b> ou <b>Quitter</b>.</li>
+        <li><b>Mises à jour</b> : au démarrage, Masroofi vérifie s'il existe une nouvelle version et te le propose ; l'installeur se télécharge puis se lance. Tes données (finance.db) sont conservées.</li>
+        <li><b>À propos</b> : affiche le numéro de version installé.</li>
+      </ul>
     </section>
 
     <section id="multidevice">
