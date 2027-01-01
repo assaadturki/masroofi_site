@@ -1,297 +1,174 @@
 """
-generate_manual_pdf.py — Build static/manual.pdf from the same content as
-templates/manual.html. Run once (or whenever the manual content changes):
+generate_manual_pdf.py — construit static/manual.pdf (avec captures d'écran)
+à partir de templates/manual.html (source unique).
+    pip install reportlab beautifulsoup4 pillow
     python generate_manual_pdf.py
 """
-import os
+import os, re
+from bs4 import BeautifulSoup, NavigableString, Tag
+from PIL import Image as PILImage
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.lib import colors
-from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer,
-                                 PageBreak, ListFlowable, ListItem, HRFlowable)
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph, Spacer, PageBreak,
+                                Image, Table, TableStyle, KeepTogether, HRFlowable)
+from reportlab.platypus.tableofcontents import TableOfContents
 
-OUT_PATH = os.path.join(os.path.dirname(__file__), "static", "manual.pdf")
+BASE = os.path.dirname(os.path.abspath(__file__))
+HTML = os.path.join(BASE, "templates", "manual.html")
+OUT = os.path.join(BASE, "static", "manual.pdf")
 
-styles = getSampleStyleSheet()
-NAVY = colors.HexColor("#05225f")
-ACCENT = colors.HexColor("#2563eb")
+def find_font(names):
+    for d in ["C:/Windows/Fonts", "/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/dejavu", "/Library/Fonts"]:
+        for n in names:
+            p = os.path.join(d, n)
+            if os.path.exists(p):
+                return p
+FR = find_font(["segoeui.ttf", "DejaVuSans.ttf"]); FB = find_font(["segoeuib.ttf", "DejaVuSans-Bold.ttf"])
+FI = find_font(["segoeuii.ttf", "DejaVuSans-Oblique.ttf"]); FZ = find_font(["segoeuiz.ttf", "DejaVuSans-BoldOblique.ttf"])
+FM = find_font(["consola.ttf", "DejaVuSansMono.ttf"])
+pdfmetrics.registerFont(TTFont("M", FR)); pdfmetrics.registerFont(TTFont("M-B", FB))
+pdfmetrics.registerFont(TTFont("M-I", FI)); pdfmetrics.registerFont(TTFont("M-BI", FZ))
+pdfmetrics.registerFont(TTFont("M-C", FM))
+pdfmetrics.registerFontFamily("M", normal="M", bold="M-B", italic="M-I", boldItalic="M-BI")
 
-title_style = ParagraphStyle("title2", parent=styles["Title"], textColor=NAVY, fontSize=24)
-h1 = ParagraphStyle("h1c", parent=styles["Heading1"], textColor=NAVY, spaceBefore=18, spaceAfter=8)
-h2 = ParagraphStyle("h2c", parent=styles["Heading2"], textColor=ACCENT, spaceBefore=10, spaceAfter=4, fontSize=12)
-body = ParagraphStyle("bodyc", parent=styles["Normal"], fontSize=10, leading=15, spaceAfter=6)
-tip = ParagraphStyle("tipc", parent=body, backColor=colors.HexColor("#f0fdf4"),
-                      borderPadding=6, leftIndent=4)
-warn = ParagraphStyle("warnc", parent=body, backColor=colors.HexColor("#fff7ed"),
-                       borderPadding=6, leftIndent=4)
+NAVY = colors.HexColor("#05225f"); ACCENT = colors.HexColor("#2563eb"); MUTED = colors.HexColor("#6b7280")
+ss = getSampleStyleSheet()
+def S(name, **kw):
+    kw.setdefault("fontName", "M")
+    return ParagraphStyle(name, parent=ss["Normal"], **kw)
+st_title = S("t", fontSize=30, leading=36, textColor=NAVY, alignment=1, fontName="M-B")
+st_sub = S("s", fontSize=14, leading=20, textColor=MUTED, alignment=1)
+st_h1 = S("h1", fontSize=17, leading=22, textColor=NAVY, fontName="M-B", spaceBefore=6, spaceAfter=8, keepWithNext=1)
+st_grp = S("g", fontSize=9, leading=12, textColor=MUTED, fontName="M-B", spaceAfter=2, keepWithNext=1)
+st_h3 = S("h3", fontSize=11.5, leading=15, textColor=ACCENT, fontName="M-B", spaceBefore=8, spaceAfter=3, keepWithNext=1)
+st_b = S("b", fontSize=10, leading=14.5, spaceAfter=5)
+st_li = S("li", fontSize=10, leading=14.5, spaceAfter=2)
+st_tip = S("tip", fontSize=9.5, leading=13.5, backColor=colors.HexColor("#f0fdf4"), borderPadding=6, leftIndent=8, rightIndent=8, spaceBefore=6, spaceAfter=10)
+st_warn = S("warn", fontSize=9.5, leading=13.5, backColor=colors.HexColor("#fff7ed"), borderPadding=6, leftIndent=8, rightIndent=8, spaceBefore=6, spaceAfter=10)
+st_cap = S("cap", fontSize=8.5, leading=11.5, textColor=MUTED, alignment=1, spaceAfter=10)
+st_toc1 = S("toc1", fontSize=10.5, leading=16)
 
-story = []
-story.append(Paragraph("📖 Manuel d'utilisation — Masroofi", title_style))
-story.append(Paragraph("Guide complet de toutes les fonctionnalités", body))
-story.append(HRFlowable(width="100%", color=NAVY, spaceAfter=10))
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\uFE0F\u200d\u2705\u26A0\u2190-\u21FF]|[\u2611-\u2612]")
+def clean(t):
+    t = t.replace("📷", "(caméra)")
+    t = t.replace("→", "->").replace("☐", "[ ]")
+    return re.sub(r"\s+", " ", EMOJI.sub("", t)).strip()
 
+def inline(node):
+    out = []
+    for c in node.children:
+        if isinstance(c, NavigableString):
+            out.append(str(c).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+        elif isinstance(c, Tag):
+            if c.name in ("ul", "ol", "figure", "div") and c.name != "div": continue
+            inner = inline(c)
+            if c.name == "b": out.append("<b>%s</b>" % inner)
+            elif c.name == "i": out.append("<i>%s</i>" % inner)
+            elif c.name == "code": out.append('<font name="M-C" color="#1e3a8a">%s</font>' % inner)
+            elif c.name == "a": out.append(inner)
+            elif c.name == "br": out.append("<br/>")
+            else: out.append(inner)
+    s = "".join(out).replace("العربية", "Arabe").replace("📷", "(caméra)").replace("⚙️", "(roue dentée)")
+    s = EMOJI.sub("", s).replace("→", "->").replace("☐", "[ ]")
+    return re.sub(r"[ \t\r\n]+", " ", s).strip()
 
-def section(title, *flowables):
-    story.append(Paragraph(title, h1))
-    for f in flowables:
-        story.append(f)
+PAGE_W = A4[0] - 4 * cm
+def img_flow(src, maxw=None, maxh=None):
+    p = os.path.join(BASE, src.lstrip("/").replace("/", os.sep))
+    w, h = PILImage.open(p).size
+    maxw = maxw or PAGE_W; maxh = maxh or 14 * cm
+    k = min(maxw / w, maxh / h, 1.0 * (maxw / w))
+    return Image(p, width=w * k, height=h * k)
 
+def figure(fg, phone_w=None):
+    img = fg.find("img"); cap = clean(fg.find("figcaption").get_text(" ")) if fg.find("figcaption") else ""
+    if phone_w:
+        im = img_flow(img["src"], maxw=phone_w, maxh=10.5 * cm)
+    else:
+        im = img_flow(img["src"], maxw=min(PAGE_W, 15.5 * cm), maxh=11.5 * cm)
+    return im, Paragraph(cap, st_cap)
 
-def bullets(items):
-    return ListFlowable(
-        [ListItem(Paragraph(i, body)) for i in items],
-        bulletType="bullet", start="•", leftIndent=14)
+def lists(node, story, depth=0):
+    ordered = node.name == "ol"
+    for i, li in enumerate(node.find_all("li", recursive=False), 1):
+        bullet = ("%d." % i) if ordered else "•"
+        txt = inline(li)
+        story.append(Paragraph(txt, ParagraphStyle("l", parent=st_li, leftIndent=18 + depth * 14, bulletIndent=4 + depth * 14),
+                               bulletText=bullet))
+        for sub in li.find_all(["ul", "ol"], recursive=False): lists(sub, story, depth + 1)
+    story.append(Spacer(1, 4))
 
-
-def numbered(items):
-    return ListFlowable(
-        [ListItem(Paragraph(i, body)) for i in items],
-        bulletType="1", leftIndent=14)
-
-
-# ── Démarrage ──────────────────────────────────────────────────────────
-section("🔑 Installation et activation",
-    Paragraph("Télécharge l'installeur depuis la page d'accueil du site, lance-le, "
-               "puis ouvre Masroofi.", body),
-    Paragraph("Au premier lancement, un formulaire d'inscription apparaît "
-               "(Nom + Email) :", body),
-    bullets([
-        "Laisser le champ <b>License Key</b> vide → un essai gratuit de 30 jours démarre automatiquement",
-        "Coller une clé déjà achetée → activation immédiate",
-    ]),
-    Paragraph("Pour activer ou changer de clé plus tard : menu <b>Help → Activate License</b>.", body),
-    Paragraph("💡 Le compte est lié à la machine (CPU/disque) — réinstaller l'app ne réinitialise pas l'essai.", tip),
-)
-
-section("⚙️ Réglages",
-    Paragraph("Bouton ⚙️ Settings en bas de l'écran (ou menu Tools → Settings) :", body),
-    bullets([
-        "<b>Langue</b> : Arabe / Anglais / Français — l'app redémarre pour appliquer",
-        "<b>Devise</b> : 16 devises disponibles, appliquée partout",
-        "<b>Convertisseur de devises</b> intégré, taux en temps réel",
-        "<b>Chemin de la base de données</b> — OneDrive/Google Drive pour synchroniser entre PC",
-        "<b>Alertes au démarrage</b> — stock bas et avertissement budget",
-    ]),
-)
-
-# ── Dépenses ─────────────────────────────────────────────────────────────
-section("💸 Ajouter une dépense",
-    Paragraph("Onglet Expenses → remplis le formulaire à gauche : code (ou scan), "
-               "description, montant, catégorie, magasin, date, devise.", body),
-    Paragraph("Tu peux aussi assigner la dépense à un membre de la famille via l'onglet Family.", body),
-)
-
-section("⚖️ Produits vendus au poids (tomates, fromage…)",
-    numbered([
-        "Dans Inventory, configure une fois : \"Sold by\" = kg/litre, et le prix au kilo",
-        "Dans Expenses, entre le montant total payé et le poids indiqué sur le ticket",
-        "L'app calcule automatiquement le prix au kilo et le stocke pour comparer dans le temps",
-    ]),
-    Paragraph("💡 Dans la liste de courses, indique le poids prévu pour obtenir une estimation avant d'aller au magasin.", tip),
-)
-
-section("🧾 Session de scan — \"ticket de caisse\"",
-    Paragraph("Bouton 🛒 Scan Purchase Session (Expenses) : choisis le magasin une fois, "
-               "puis scanne tous tes produits sans interruption. Double-clique sur une "
-               "ligne pour corriger nom/prix/poids/quantité avant de confirmer.", body),
-)
-
-# ── Shopping ──────────────────────────────────────────────────────────────
-section("🛍️ Liste de courses",
-    Paragraph("Onglet Shopping : ajoute des articles manuellement, depuis l'inventaire, "
-               "ou par scan. Code couleur : 🟢 essentiel, 🔴 luxe, blanc = normal.", body),
-)
-
-section("📷 Mode caisse enregistreuse (scan avec le téléphone)",
-    Paragraph("Utilise une app de scan sur ton téléphone (type \"BT Scanner\") connectée "
-               "en Bluetooth à ton PC.", body),
-    numbered([
-        "Clique sur l'onglet Shopping (ou Inventory/Expenses) → une fenêtre scanner flottante s'ouvre automatiquement",
-        "Scanne un produit → ajouté instantanément, quantité +1 si déjà présent",
-        "Produit inconnu → recherche automatique en ligne (Open Food Facts, UPC, Open Library...)",
-    ]),
-    Paragraph("⚠️ La fenêtre scanner s'adapte à l'onglet actif : jamais Shopping et Inventory en même temps.", warn),
-)
-
-section("📧 Envoyer la liste de courses",
-    Paragraph("Bouton Email List : page HTML interactive avec vraies cases à cocher, à "
-               "ouvrir sur ton téléphone. Chaque article affiche son code-barres pour "
-               "vérifier prix/disponibilité aux bornes en magasin.", body),
-    Paragraph("Le bouton PDF génère une version imprimable avec cases ☐ à cocher à la main.", body),
-    Paragraph("Plusieurs destinataires peuvent être choisis depuis le carnet de Contacts, "
-               "en plus d'adresses tapées manuellement.", body),
-)
-
-story.append(PageBreak())
-
-# ── Inventaire ──────────────────────────────────────────────────────────
-section("📦 Gérer l'inventaire",
-    Paragraph("Formulaire d'ajout à gauche, liste au centre (Code + Nom), fiche "
-               "détaillée à droite (photo, marque, catégorie, stock, prix).", body),
-    Paragraph("Boutons : Edit Item, Delete Selected (admin), Quick Edit Price, Adjust "
-               "Stock, Stock Movements, Low Stock Alert, Add to Shopping, From Expenses, "
-               "Import/Export Excel, PDF Catalog.", body),
-)
-
-section("🏷️ Catégories à profondeur illimitée",
-    Paragraph("Chaque catégorie peut avoir autant de sous-niveaux que nécessaire.", body),
-    Paragraph("Gestion : Tools → Manage Categories → Product Categories — arbre complet "
-               "avec import/export Excel par chemin (ex: Alimentation > Épicerie > Pâtes).", body),
-)
-
-section("📊 Codes-barres dynamiques (produits pesés en magasin)",
-    Paragraph("Masroofi décode les codes-barres encodant un prix, et utilise un "
-               "identifiant stable indépendant du prix scanné pour toujours retrouver "
-               "le bon produit.", body),
-)
-
-section("🖼️ Photos des produits",
-    Paragraph("Boutons Add Picture / Delete Picture dans la fiche détail. Survole "
-               "l'image pour un aperçu agrandi.", body),
-)
-
-section("🟢🟡🔴 Classer essentiel / normal / luxe",
-    Paragraph("Bouton 🏷️ Classify : classe tes produits en masse pour repérer où "
-               "réduire les dépenses dans la liste de courses.", body),
-)
-
-# ── Famille ───────────────────────────────────────────────────────────────
-section("👨‍👩‍👧 Comptes et budgets des membres",
-    Paragraph("Onglet Family : budget mensuel par membre, intégré au Budget Summary "
-               "et aux alertes salaire.", body),
-    Paragraph("Assigner une dépense : sélectionne-la dans Expenses, puis dans Family "
-               "choisis le membre → ✔ Assign.", body),
-)
-
-section("🔐 Connexion et accès limité enfants",
-    bullets([
-        "👑 <b>Admin</b> — accès complet",
-        "👤 <b>Parent</b> — tout sauf gestion des membres",
-        "👦 <b>Child</b> — Shopping + inventaire (consultation/ajout liste) + son propre tableau de bord budget",
-    ]),
-    Paragraph("Configurer le mot de passe : Family → double-clic sur le membre → Edit.", body),
-)
-
-story.append(PageBreak())
-
-# ── Salaire & Revenus ───────────────────────────────────────────────────
-section("💼 Salaire & Revenus — sources récurrentes",
-    Paragraph("Onglet protégé par mot de passe, fusionné en 3 sous-onglets.", body),
-    Paragraph("Sources de revenus récurrentes : ajoute autant de sources que nécessaire "
-               "(Salaire, Freelance, Loyer perçu...), chacune avec son montant, sa devise "
-               "et son jour de paiement (1-28). Chaque source est créditée automatiquement "
-               "et indépendamment des autres.", body),
-    bullets([
-        "⏸ Pause/Reprendre une source sans la supprimer",
-        "Historique de tous les versements passés, par source",
-        "Graphique d'évolution mensuelle (12 derniers mois)",
-    ]),
-)
-
-section("💵 Revenus ponctuels",
-    Paragraph("Pour les rentrées d'argent non récurrentes. Formulaire simple : description, "
-               "montant, catégorie/source, avec un camembert de répartition par source.", body),
-)
-
-section("📊 Comparaison mensuelle revenus / dépenses",
-    Paragraph("3ème sous-onglet : graphique barres (revenus en vert, dépenses en rouge) + "
-               "ligne du net, et un tableau avec le % d'évolution du net vs le mois précédent.", body),
-)
-
-# ── Événements & Projets ─────────────────────────────────────────────────
-section("🎉 Événements & Projets",
-    Paragraph("Pour les budgets spéciaux : mariage, anniversaire, voyage, séjour médical, "
-               "rénovation... À la création, renseigne nom, type, date, et budget + devise.", body),
-    bullets([
-        "Si budget &gt; 0 → une ligne one-time est créée automatiquement dans Budgets, dans la bonne devise",
-        "Si \"Besoin d'un prêt\" est cochée → une entrée est créée dans les Prêts",
-    ]),
-    Paragraph("⚠️ Supprimer un événement supprime aussi son budget, son prêt lié et ses tâches.", warn),
-)
-
-section("🏨 Prestataires & tarification adaptée",
-    Paragraph("Le formulaire de prix s'adapte selon la catégorie : Hôtel/Clinique/Hôpital "
-               "(pension + prix/nuit), Restaurant (à la carte/buffet + prix/invité), Salle "
-               "de fête (prix/chaise), Compagnie aérienne (classe + prix/billet), "
-               "Photographe (par session ou par photo).", body),
-    Paragraph("Le bouton \"= Calculer\" remplit automatiquement le prix total. Chaque "
-               "prestataire peut être facturé dans sa propre devise.", body),
-)
-
-section("📋 Tâches & attribution aux contacts",
-    Paragraph("Double-clique sur un événement pour ouvrir sa fenêtre de tâches.", body),
-    bullets([
-        "Ajoute une tâche, attribue-la à un contact, fixe une échéance",
-        "Clique sur la case ☐ pour marquer une tâche terminée",
-        "Double-clique une tâche pour la modifier ou la réattribuer",
-        "Bouton Send Tasks by Email : chaque personne reçoit uniquement ses propres tâches",
-    ]),
-)
-
-# ── Contacts ──────────────────────────────────────────────────────────────
-section("👤 Carnet de contacts",
-    Paragraph("Gère les personnes assignées aux tâches d'événements ou destinataires de la "
-               "liste de courses. Prénom, nom, email, et autant de numéros de téléphone que "
-               "nécessaire (le pays choisi remplit automatiquement l'indicatif).", body),
-)
-
-section("✂️ Photo de contact & recadrage",
-    Paragraph("Outil de recadrage interactif : un carré de sélection à glisser pour le "
-               "positionner, un curseur pour l'agrandir/rétrécir, puis Crop & Save.", body),
-)
-
-story.append(PageBreak())
-
-# ── Recettes ──────────────────────────────────────────────────────────────
-section("🍽️ Recettes",
-    Paragraph("Ingrédients par nom générique (ex: \"Spaghetti\"), recherche tolérante "
-               "aux fautes de frappe.", body),
-    bullets([
-        "<b>Cook This!</b> → vérifie le stock, ajoute ce qui manque à la liste de courses",
-        "<b>Suggest Recipes</b> → recettes réalisables triées par % d'ingrédients disponibles",
-    ]),
-)
-
-story.append(PageBreak())
-
-section("📅 Budgets",
-    Paragraph("Budgets par catégorie avec récurrence et réinitialisation automatique. "
-               "Budget Summary combine catégories + budgets famille.", body),
-    Paragraph("⚠️ Chaque budget peut avoir sa propre devise, mais le total combiné global "
-               "n'effectue pas encore de conversion entre devises différentes.", warn),
-)
-
-section("💰 Comparer les prix entre magasins",
-    Paragraph("Chaque scan/achat avec magasin sélectionné alimente l'historique de prix. "
-               "Price Comparison affiche le magasin le moins cher (🟢) et le plus cher "
-               "(🔴) par produit.", body),
-)
-
-section("📤 Import / Export Excel",
-    Paragraph("Disponible pour Inventory, Expenses, Income, Shopping List et Catégories.", body),
-)
-
-section("☁️ Utiliser Masroofi sur plusieurs ordinateurs",
-    Paragraph("Settings → chemin de la base de données → dossier synchronisé "
-               "(OneDrive/Google Drive). Installe sur l'autre PC, pointe vers le même "
-               "dossier → mêmes données partout.", body),
-)
-
-story.append(Spacer(1, 20))
-story.append(HRFlowable(width="100%", color=NAVY))
-story.append(Paragraph("© 2026 Lassaad Turki — Masroofi", body))
-
+class Doc(BaseDocTemplate):
+    def __init__(self, fn, **kw):
+        super().__init__(fn, pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm, topMargin=2 * cm, bottomMargin=1.8 * cm, **kw)
+        self.addPageTemplates([PageTemplate(id="p", frames=[Frame(self.leftMargin, self.bottomMargin, self.width, self.height, id="f")], onPage=self.deco)])
+    def deco(self, c, d):
+        if d.page > 1:
+            c.setFont("M", 8); c.setFillColor(MUTED)
+            c.drawString(2 * cm, 1.1 * cm, "Masroofi — Manuel d'utilisation")
+            c.drawRightString(A4[0] - 2 * cm, 1.1 * cm, "Page %d" % d.page)
+    def afterFlowable(self, f):
+        if isinstance(f, Paragraph) and f.style.name == "h1":
+            self.notify("TOCEntry", (0, f.getPlainText(), self.page))
 
 def build():
-    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
-    doc = SimpleDocTemplate(OUT_PATH, pagesize=A4,
-                             topMargin=2*cm, bottomMargin=2*cm,
-                             leftMargin=2*cm, rightMargin=2*cm,
-                             title="Masroofi — Manuel d'utilisation")
-    doc.build(story)
-    print(f"✅ Manuel PDF généré : {OUT_PATH}")
-
+    soup = BeautifulSoup(open(HTML, encoding="utf-8").read(), "html.parser")
+    nav_groups = {}
+    cur = ""
+    for el in soup.select("nav > *"):
+        if "grp" in (el.get("class") or []): cur = clean(el.get_text())
+        elif el.name == "a": nav_groups[el["href"].lstrip("#")] = cur
+    story = []
+    story += [Spacer(1, 5 * cm), Paragraph("Masroofi", st_title), Spacer(1, 6),
+              Paragraph("Manuel d'utilisation", S("t2", fontSize=20, leading=26, textColor=ACCENT, alignment=1, fontName="M-B")),
+              Spacer(1, 10), Paragraph("Guide détaillé, fenêtre par fenêtre, avec captures d'écran", st_sub),
+              Spacer(1, 2.5 * cm),
+              Paragraph("Gestion des finances familiales, courses, inventaire et application mobile", st_sub),
+              Spacer(1, 6 * cm), Paragraph("masroofi.deals — Developed by Lassaad Turki", S("c", fontSize=9, alignment=1, textColor=MUTED)),
+              PageBreak()]
+    toc = TableOfContents(); toc.levelStyles = [st_toc1]
+    story += [Paragraph("Sommaire", st_h1), toc, PageBreak()]
+    last_grp = None
+    for sec in soup.select("main > section"):
+        h2 = sec.find("h2")
+        g = nav_groups.get(sec.get("id"), "")
+        block = []
+        if g and g != last_grp: block.append(Paragraph(g.upper(), st_grp)); last_grp = g
+        block.append(Paragraph(clean(h2.get_text(" ")), st_h1))
+        story.append(HRFlowable(width="100%", color=colors.HexColor("#d5dbe8"), spaceBefore=4, spaceAfter=6))
+        story += block
+        for ch in sec.children:
+            if not isinstance(ch, Tag) or ch is h2: continue
+            n = ch.name; cls = ch.get("class") or []
+            if n == "p": story.append(Paragraph(inline(ch), st_b))
+            elif n == "h3": story.append(Paragraph(clean(ch.get_text(" ")), st_h3))
+            elif n in ("ul", "ol"): lists(ch, story)
+            elif n == "div" and "tip" in cls: story.append(Paragraph(inline(ch), st_tip))
+            elif n == "div" and "warn" in cls: story.append(Paragraph(inline(ch), st_warn))
+            elif n == "figure": story.append(KeepTogether(list(figure(ch))))
+            elif n == "div" and "figrow" in cls:
+                figs = ch.find_all("figure")
+                cw = (PAGE_W - 0.6 * cm) / max(2, min(len(figs), 3))
+                cells = []
+                for f in figs:
+                    im, cp = figure(f, phone_w=cw - 0.4 * cm); cells.append([im, cp])
+                t = Table([[c for c in cells]], colWidths=[cw] * len(cells))
+                t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("ALIGN", (0, 0), (-1, -1), "CENTER")]))
+                # chaque cellule = [image, légende] -> sous-tables
+                sub = []
+                for im, cp in cells:
+                    sub.append(Table([[im], [cp]], colWidths=[cw - 0.2 * cm]))
+                    sub[-1].setStyle(TableStyle([("ALIGN", (0, 0), (-1, -1), "CENTER")]))
+                t = Table([sub], colWidths=[cw] * len(sub))
+                t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
+                story.append(KeepTogether([t]))
+        story.append(Spacer(1, 10))
+    Doc(OUT, title="Masroofi — Manuel d'utilisation", author="Lassaad Turki").multiBuild(story)
+    print("OK ->", OUT)
 
 if __name__ == "__main__":
     build()
