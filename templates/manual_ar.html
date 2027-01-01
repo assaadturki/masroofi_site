@@ -81,6 +81,7 @@ if (bannerImg.complete) adjustNavSticky();
 <div class="layout">
   <nav>
     <div class="grp">البداية</div>
+    <a href="#tour">جولة في الواجهة</a>
     <a href="#install">التثبيت والتفعيل</a>
     <a href="#settings">الإعدادات (اللغة، العملة)</a>
 
@@ -139,6 +140,21 @@ if (bannerImg.complete) adjustNavSticky();
 
   <main>
 
+    <section id="tour">
+      <h2>🧭 جولة في الواجهة</h2>
+      <p>يتكوّن مصروفي من <b>12 تبويبًا</b> أعلى النافذة. يبقى رصيد الشهر والأزرار العامة (استيراد، تصدير، فئات، ميزانيات، إعدادات…) ظاهرة دائمًا في الأسفل.</p>
+      <ul>
+        <li><b>Dépenses</b> — إدخال المصاريف ومراجعتها.</li>
+        <li><b>Courses</b> — قائمة المشتريات، المسح، الإرسال إلى الهاتف.</li>
+        <li><b>Inventaire</b> و<b>My Stock</b> — المنتجات ومخزون البيت.</li>
+        <li><b>Recettes</b> — الوصفات وتكلفة المكونات.</li>
+        <li><b>Budgets</b> و<b>Graphiques</b> و<b>Famille</b> — المتابعة المالية.</li>
+        <li><b>Événements &amp; Projets</b> و<b>Contacts</b> و<b>Salaire &amp; Revenus</b> و<b>Médicaments</b>.</li>
+      </ul>
+      <figure class="fig"><img src="/static/manual/tab_expenses.png" alt="تبويب المصاريف" loading="lazy"><figcaption>تبويب المصاريف</figcaption></figure><figure class="fig"><img src="/static/manual/tab_shopping.png" alt="تبويب التسوق" loading="lazy"><figcaption>تبويب التسوق</figcaption></figure><figure class="fig"><img src="/static/manual/tab_mystock.png" alt="مخزون البيت (My Stock)" loading="lazy"><figcaption>مخزون البيت (My Stock)</figcaption></figure><figure class="fig"><img src="/static/manual/tab_meds.png" alt="الأدوية: التذكيرات والمخزون" loading="lazy"><figcaption>الأدوية: التذكيرات والمخزون</figcaption></figure>
+      <div class="tip">💡 لقطات هذا الدليل مأخوذة ببيانات تجريبية، وواجهة البرنامج نفسها بالفرنسية في هذه اللقطات.</div>
+    </section>
+
     <section id="install">
       <h2>🔑 التثبيت والتفعيل</h2>
       <p>حمّل ملف التثبيت من الصفحة الرئيسية للموقع، شغّله، ثم افتح مصروفي.</p>
@@ -161,12 +177,14 @@ if (bannerImg.complete) adjustNavSticky();
         <li><b>مسار قاعدة البيانات</b> — يشير إلى مجلد OneDrive/Google Drive لاستخدام نفس البيانات على عدة أجهزة</li>
         <li><b>تنبيهات بدء التشغيل</b> — تفعيل/تعطيل تنبيه نفاد المخزون وتحذير الميزانية</li>
       </ul>
+      <figure class="fig"><img src="/static/manual/dlg_settings.png" alt="نافذة الإعدادات: اللغة (عربي/إنجليزي/فرنسي)، العملة، مسار قاعدة البيانات، تنبيهات البدء، محوّل العملات، الذكاء الاصطناعي المحلي وOCR." loading="lazy"><figcaption>نافذة الإعدادات: اللغة (عربي/إنجليزي/فرنسي)، العملة، مسار قاعدة البيانات، تنبيهات البدء، محوّل العملات، الذكاء الاصطناعي المحلي وOCR.</figcaption></figure>
     </section>
 
     <section id="expenses">
       <h2>💸 إضافة مصروف</h2>
       <p>تبويب <b>Expenses</b> ← املأ النموذج على اليسار: الكود (أو المسح)، الوصف، المبلغ، الفئة، المتجر، التاريخ، العملة.</p>
       <p>يمكنك أيضًا تخصيص المصروف لأحد <b>أفراد العائلة</b> عبر تبويب Family.</p>
+      <figure class="fig"><img src="/static/manual/tab_expenses.png" alt="تبويب المصاريف. يسارًا: نموذج الإدخال (الرمز، الوصف، السعر، الكمية، الفئة، المتجر، التاريخ، الفرد) والبحث بالتاريخ. في الوسط: قائمة المصاريف. يمينًا: المجاميع والأزرار." loading="lazy"><figcaption>تبويب المصاريف. يسارًا: نموذج الإدخال (الرمز، الوصف، السعر، الكمية، الفئة، المتجر، التاريخ، الفرد) والبحث بالتاريخ. في الوسط: قائمة المصاريف. يمينًا: المجاميع والأزرار.</figcaption></figure><figure class="fig"><img src="/static/manual/dlg_member.png" alt="انقر على فرد في تبويب العائلة لرؤية كل مصاريفه ومجموعها." loading="lazy"><figcaption>انقر على فرد في تبويب العائلة لرؤية كل مصاريفه ومجموعها.</figcaption></figure>
     </section>
 
     <section id="weight">
@@ -183,16 +201,19 @@ if (bannerImg.complete) adjustNavSticky();
     <section id="scan-purchase">
       <h2>🧾 جلسة المسح — "فاتورة الشراء"</h2>
       <p>زر <b>🛒 Scan Purchase Session</b> (Expenses): اختر المتجر مرة واحدة، ثم امسح جميع منتجاتك دون انقطاع. اضغط مرتين على أي سطر لتصحيح الاسم/السعر/الوزن/الكمية قبل التأكيد.</p>
+      <figure class="fig"><img src="/static/manual/dlg_scansession.png" alt="جلسة شراء جديدة: اختر المتجر ثم اضغط Start. تُجمَّع الرموز الممسوحة في فاتورة واحدة." loading="lazy"><figcaption>جلسة شراء جديدة: اختر المتجر ثم اضغط Start. تُجمَّع الرموز الممسوحة في فاتورة واحدة.</figcaption></figure><figure class="fig"><img src="/static/manual/dlg_scanner.png" alt="نافذة الماسح الصغيرة تبقى في المقدمة أثناء الجلسة." loading="lazy"><figcaption>نافذة الماسح الصغيرة تبقى في المقدمة أثناء الجلسة.</figcaption></figure>
     </section>
 
     <section id="shopping">
       <h2>🛍️ قائمة التسوق</h2>
       <p>تبويب <b>Shopping</b>: أضف منتجات يدويًا، من المخزون، أو بالمسح. رمز الألوان: 🟢 ضروري، 🔴 كمالي، أبيض = عادي — لمعرفة أين يمكنك التوفير بسرعة.</p>
+      <figure class="fig"><img src="/static/manual/tab_shopping.png" alt="تبويب التسوق: إضافة منتجات، بحث، القائمة في الوسط (الرمز، المنتج، الماركة، الكمية، السعر، المتجر، المصدر «📱 Mobile»)، والأزرار يمينًا (Marquer acheté، Envoyer liste، Comparer prix، Sync mobile…). الإجمالي التقديري أسفل الشاشة." loading="lazy"><figcaption>تبويب التسوق: إضافة منتجات، بحث، القائمة في الوسط (الرمز، المنتج، الماركة، الكمية، السعر، المتجر، المصدر «📱 Mobile»)، والأزرار يمينًا (Marquer acheté، Envoyer liste، Comparer prix، Sync mobile…). الإجمالي التقديري أسفل الشاشة.</figcaption></figure>
     </section>
 
     <section id="pos">
       <h2>📷 وضع الصندوق (المسح بالهاتف)</h2>
-      <p>استخدم تطبيق مسح على هاتفك (مثل "BT Scanner") متصل عبر البلوتوث بجهازك.</p>
+      <p>هناك طريقتان للمسح: <b>تطبيق مصروفي للهاتف</b> (الأفضل: يمسح الباركود بكاميرا الهاتف مباشرة دون تثبيت أي شيء آخر — انظر قسم «مسح الباركود بكاميرا الهاتف»)، أو قارئ باركود / تطبيق مسح بالبلوتوث (مثل "BT Scanner") متصل بالحاسوب.</p>
+      <div class="tip">💡 لم يعد تطبيق مثل "BT Scanner" ضروريًا: تطبيق مصروفي للهاتف يمسح الباركود بنفسه ويرسله إلى الحاسوب عبر الواي فاي.</div>
       <ol>
         <li>اضغط على تبويب Shopping (أو Inventory/Expenses) ← تفتح نافذة مسح عائمة تلقائيًا، تبقى في المقدمة دائمًا</li>
         <li>امسح منتجًا ← يُضاف فورًا إلى القائمة، الكمية +1 إذا كان موجودًا مسبقًا</li>
@@ -206,18 +227,21 @@ if (bannerImg.complete) adjustNavSticky();
       <p>زر <b>Email List</b>: يرسل صفحة HTML تفاعلية بخانات اختيار حقيقية، تُفتح على هاتفك — ضع علامة ✓ تدريجيًا داخل المتجر. كل منتج يعرض أيضًا رمزه الشريطي للتحقق من السعر/التوافر عند أجهزة المتجر.</p>
       <p>زر <b>PDF</b> يولّد نسخة قابلة للطباعة بخانات ☐ تُملأ يدويًا.</p>
       <p>يمكنك اختيار <b>عدة مستلمين</b> في الوقت نفسه من دفتر جهات الاتصال، بالإضافة إلى عناوين تُكتب يدويًا عند الحاجة.</p>
+      <figure class="fig"><img src="/static/manual/dlg_email.png" alt="إعداد البريد: العنوان، كلمة مرور التطبيق، خادم SMTP. مع Gmail استخدم «كلمة مرور التطبيق»." loading="lazy"><figcaption>إعداد البريد: العنوان، كلمة مرور التطبيق، خادم SMTP. مع Gmail استخدم «كلمة مرور التطبيق».</figcaption></figure>
     </section>
 
     <section id="inventory">
       <h2>📦 إدارة المخزون</h2>
       <p>نموذج الإضافة على اليسار، القائمة في الوسط (الكود + الاسم)، البطاقة التفصيلية على اليمين (صورة، علامة تجارية، فئة، مخزون، سعر). اضغط على أي سطر لعرضه بشكل أكبر.</p>
       <p>الأزرار المتاحة: Edit Item، Delete Selected (للمسؤول فقط)، Quick Edit Price، Adjust Stock، Stock Movements، Low Stock Alert، Add to Shopping، From Expenses (يجلب المشتريات غير المضافة للمخزون بعد)، Import/Export Excel، PDF Catalog (مع الرموز الشريطية).</p>
+      <figure class="fig"><img src="/static/manual/tab_inventory.png" alt="تبويب المخزون: بطاقة المنتج يسارًا، القائمة في الوسط، الصورة والتفاصيل يمينًا، وأزرار الإجراءات في الأعلى." loading="lazy"><figcaption>تبويب المخزون: بطاقة المنتج يسارًا، القائمة في الوسط، الصورة والتفاصيل يمينًا، وأزرار الإجراءات في الأعلى.</figcaption></figure><figure class="fig"><img src="/static/manual/dlg_stockmov.png" alt="حركات المخزون: سجل الدخول والخروج مع التصفية بالرمز والنوع." loading="lazy"><figcaption>حركات المخزون: سجل الدخول والخروج مع التصفية بالرمز والنوع.</figcaption></figure><figure class="fig"><img src="/static/manual/dlg_lowstock.png" alt="تنبيه نفاد المخزون: المنتجات التي كميتها أقل من الحد الأدنى أو تساويه." loading="lazy"><figcaption>تنبيه نفاد المخزون: المنتجات التي كميتها أقل من الحد الأدنى أو تساويه.</figcaption></figure>
     </section>
 
     <section id="categories">
       <h2>🏷️ فئات بعمق غير محدود</h2>
       <p>لا حد لـ 3 مستويات بعد الآن — كل فئة يمكن أن تحتوي على عدد غير محدود من المستويات الفرعية.</p>
       <p>الإدارة: القائمة <b>Tools → Manage Categories → Product Categories</b> — شجرة كاملة مع إضافة/حذف، استيراد/تصدير Excel بالمسار الكامل (مثال: <code>أغذية &gt; بقالة &gt; معكرونة</code>).</p>
+      <figure class="fig"><img src="/static/manual/dlg_categories.png" alt="إدارة الفئات: تبويبات المصاريف والدخل والمتاجر والماركات وفئات المنتجات. «Usage Count» يبيّن عدد مرات الاستخدام." loading="lazy"><figcaption>إدارة الفئات: تبويبات المصاريف والدخل والمتاجر والماركات وفئات المنتجات. «Usage Count» يبيّن عدد مرات الاستخدام.</figcaption></figure>
     </section>
 
     <section id="barcode">
@@ -239,6 +263,7 @@ if (bannerImg.complete) adjustNavSticky();
       <h2>👨‍👩‍👧 حسابات وميزانيات الأفراد</h2>
       <p>تبويب <b>Family</b>: أضف كل فرد من العائلة بميزانية شهرية. تُدمج ميزانيات العائلة تلقائيًا في <b>Budget Summary</b> وتنبيهات الراتب.</p>
       <p>تخصيص مصروف لفرد: حدّده في Expenses، ثم في Family اختر الفرد ← <b>✔ Assign</b>.</p>
+      <figure class="fig"><img src="/static/manual/tab_family.png" alt="تبويب العائلة: الأفراد، الميزانية الشهرية، المنفق والمتبقي، وتفصيل المصاريف لكل فرد في الأسفل." loading="lazy"><figcaption>تبويب العائلة: الأفراد، الميزانية الشهرية، المنفق والمتبقي، وتفصيل المصاريف لكل فرد في الأسفل.</figcaption></figure>
     </section>
 
     <section id="login">
@@ -250,6 +275,7 @@ if (bannerImg.complete) adjustNavSticky();
         <li>👦 <b>Child</b> — Shopping + استعراض المخزون (الإضافة للقائمة فقط) + لوحة تحكم بميزانيته الخاصة (المتبقي للصرف، آخر المصاريف)</li>
       </ul>
       <p>ضبط كلمة مرور لفرد: Family ← اضغط مرتين على الفرد ← Edit.</p>
+      <figure class="fig"><img src="/static/manual/dlg_login.png" alt="شاشة الدخول: اختر الفرد ثم Sign In." loading="lazy"><figcaption>شاشة الدخول: اختر الفرد ثم Sign In.</figcaption></figure>
     </section>
 
     <section id="salary-income">
@@ -263,6 +289,7 @@ if (bannerImg.complete) adjustNavSticky();
         <li><b>رسم بياني</b> للتطور الشهري (آخر 12 شهرًا)</li>
       </ul>
       <div class="tip">💡 عند أول تشغيل بعد التحديث، يُحوَّل راتبك الواحد القديم تلقائيًا إلى مصدر باسم "Salary".</div>
+      <figure class="fig"><img src="/static/manual/tab_salary.png" alt="تبويب الراتب والدخل: المصادر المتكررة، سجل الدفعات، ورسم الاتجاه." loading="lazy"><figcaption>تبويب الراتب والدخل: المصادر المتكررة، سجل الدفعات، ورسم الاتجاه.</figcaption></figure>
     </section>
 
     <section id="one-time-income">
@@ -288,6 +315,7 @@ if (bannerImg.complete) adjustNavSticky();
         <li>إذا فعّلت "Needs a loan?" ← يُنشأ سجل في جدول القروض</li>
       </ul>
       <div class="warn">⚠️ حذف فعالية يحذف أيضًا ميزانيتها وقرضها المرتبط ومهامها — تحقق قبل التأكيد.</div>
+      <figure class="fig"><img src="/static/manual/tab_events.png" alt="تبويب الفعاليات والمشاريع: قائمة الفعاليات، مقدمو الخدمات والحجوزات." loading="lazy"><figcaption>تبويب الفعاليات والمشاريع: قائمة الفعاليات، مقدمو الخدمات والحجوزات.</figcaption></figure>
     </section>
 
     <section id="vendors">
@@ -322,6 +350,7 @@ if (bannerImg.complete) adjustNavSticky();
         <li>نوع الرقم: Mobile / Home / Work / WhatsApp / Other</li>
       </ul>
       <p>في <b>Shopping → Email List</b>، يمكنك الآن اختيار عدة مستلمين مباشرة من دفتر جهات الاتصال هذا (بالإضافة إلى عناوين تُكتب يدويًا).</p>
+      <figure class="fig"><img src="/static/manual/tab_contacts.png" alt="تبويب جهات الاتصال: البطاقة (الاسم، البريد)، الصورة، وأرقام هاتف متعددة." loading="lazy"><figcaption>تبويب جهات الاتصال: البطاقة (الاسم، البريد)، الصورة، وأرقام هاتف متعددة.</figcaption></figure>
     </section>
 
     <section id="contact-photo">
@@ -341,6 +370,7 @@ if (bannerImg.complete) adjustNavSticky();
         <li><b>Cook This!</b> على وصفة ← يتحقق من المخزون، يضيف تلقائيًا الناقص إلى قائمة التسوق</li>
         <li><b>Suggest Recipes</b> ← يحلل مخزونك ويقترح الوصفات القابلة للتحضير، مرتبة حسب نسبة المكونات المتوفرة</li>
       </ul>
+      <figure class="fig"><img src="/static/manual/tab_recipes.png" alt="تبويب الوصفات: البحث، القائمة، الوصف، المكونات وتكلفة الوصفة." loading="lazy"><figcaption>تبويب الوصفات: البحث، القائمة، الوصف، المكونات وتكلفة الوصفة.</figcaption></figure>
     </section>
 
     <section id="budgets">
@@ -348,16 +378,19 @@ if (bannerImg.complete) adjustNavSticky();
       <p>ميزانيات حسب الفئة مع تكرار وإعادة ضبط تلقائية. يجمع <b>Budget Summary</b> بين ميزانيات الفئات وميزانيات العائلة لنظرة شاملة.</p>
       <p>يمكن لكل ميزانية أن تكون بـ<b>عملتها الخاصة</b> (مفيد للميزانيات المرتبطة بفعالية في الخارج).
       ⚠️ الإجمالي الكلي المجمّع لا يقوم بعد بتحويل بين العملات المختلفة.</p>
+      <figure class="fig"><img src="/static/manual/dlg_budgetsum.png" alt="ملخص الميزانيات: حسب الفئة وحسب الفرد، المجموع العام و«صحة» الميزانية مقارنة بالراتب." loading="lazy"><figcaption>ملخص الميزانيات: حسب الفئة وحسب الفرد، المجموع العام و«صحة» الميزانية مقارنة بالراتب.</figcaption></figure>
     </section>
 
     <section id="prices">
       <h2>💰 مقارنة الأسعار بين المتاجر</h2>
       <p>كل عملية مسح/شراء مع تحديد متجر تُغذّي سجل الأسعار. يعرض <b>Price Comparison</b>، لكل منتج، المتجر الأقل سعرًا (🟢) والأعلى سعرًا (🔴)، مع التوفير المحتمل.</p>
+      <figure class="fig"><img src="/static/manual/dlg_pricecmp.png" alt="مقارنة الأسعار بين المتاجر: تظهر الوفورات المحتملة في الأسفل." loading="lazy"><figcaption>مقارنة الأسعار بين المتاجر: تظهر الوفورات المحتملة في الأسفل.</figcaption></figure>
     </section>
 
     <section id="export">
       <h2>📤 استيراد / تصدير Excel</h2>
       <p>متوفر لـ Inventory، Expenses، Income، Shopping List و Categories. مفيد للنسخ الاحتياطي، التعديل الجماعي في Excel، أو نقل البيانات.</p>
+      <figure class="fig"><img src="/static/manual/dlg_import.png" alt="نافذة الاستيراد: المصاريف، الدخل، قائمة التسوق، الميزانيات، فاتورة PDF أو إيصال (OCR)." loading="lazy"><figcaption>نافذة الاستيراد: المصاريف، الدخل، قائمة التسوق، الميزانيات، فاتورة PDF أو إيصال (OCR).</figcaption></figure><figure class="fig"><img src="/static/manual/dlg_export.png" alt="نافذة التصدير: المخزون أو المصاريف أو الدخل أو قائمة التسوق إلى Excel." loading="lazy"><figcaption>نافذة التصدير: المخزون أو المصاريف أو الدخل أو قائمة التسوق إلى Excel.</figcaption></figure>
     </section>
 
 
