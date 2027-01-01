@@ -35,6 +35,12 @@
   .navbar a{color:#cfe0ff !important;text-decoration:none;font-size:.9rem;font-weight:600;display:inline-block !important;padding:0;margin:0;background:none !important}
   .navbar a:hover{color:#ffffff}
   @media (max-width:800px){.layout{flex-direction:column}nav{width:100%;position:relative}}
+  figure.fig{margin:14px 0;text-align:center}
+  figure.fig img{max-width:100%;height:auto;border:1px solid #d5dbe8;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  figcaption{font-size:.85rem;color:var(--muted);margin-top:6px;line-height:1.4}
+  .figrow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:14px 0}
+  .figrow figure{margin:0;width:calc(50% - 14px);max-width:300px;text-align:center}
+  .figrow img{width:100%;height:auto;border:1px solid #d5dbe8;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 </style>
 </head>
 <body>
@@ -115,6 +121,14 @@ if (bannerImg.complete) adjustNavSticky();
 
     <div class="grp">الوصفات</div>
     <a href="#recipes">الوصفات والاقتراحات</a>
+
+    <div class="grp">الهاتف (جديد)</div>
+    <a href="#mobile-app">تطبيق الهاتف</a>
+    <a href="#wifi-sync">المزامنة عبر الواي فاي وPIN</a>
+    <a href="#inbox">المستلَم من الهاتف</a>
+    <a href="#mobile-scan">مسح الباركود بالهاتف</a>
+    <a href="#email-link">قائمة التسوق بالبريد (رابط)</a>
+    <a href="#tray-update">الأيقونة والتحديثات</a>
 
     <div class="grp">أخرى</div>
     <a href="#budgets">الميزانيات</a>
@@ -344,6 +358,93 @@ if (bannerImg.complete) adjustNavSticky();
     <section id="export">
       <h2>📤 استيراد / تصدير Excel</h2>
       <p>متوفر لـ Inventory، Expenses، Income، Shopping List و Categories. مفيد للنسخ الاحتياطي، التعديل الجماعي في Excel، أو نقل البيانات.</p>
+    </section>
+
+
+    <section id="mobile-app">
+      <h2>📱 تطبيق الهاتف (آيفون وأندرويد)</h2>
+      <p>لمصروفي تطبيق صغير للهاتف: تحضّر به قائمة التسوق وتسجّل المصاريف <b>دون حاسوب</b>، ثم ترسل كل شيء إلى البرنامج عبر شبكة الواي فاي المنزلية. لا حاجة لتثبيته من متجر التطبيقات.</p>
+      <h3>التثبيت</h3>
+      <ol>
+        <li>افتح صفحة التطبيق المذكورة في الموقع من هاتفك.</li>
+        <li><b>آيفون</b> (Safari): زر المشاركة ← <b>إضافة إلى الشاشة الرئيسية</b>. <b>أندرويد</b> (Chrome): القائمة ⋮ ← <b>تثبيت التطبيق</b>.</li>
+        <li>يعمل التطبيق بعد ذلك <b>دون اتصال بالإنترنت</b>.</li>
+      </ol>
+      <h3>الإعدادات ⚙️ — مرة واحدة فقط</h3>
+      <ol>
+        <li>في مصروفي افتح <b>Courses ← 📱 Sync mobile</b>: تعرض النافذة عنوان الحاسوب والمنفذ ورمز PIN.</li>
+        <li>في الهاتف اضغط ⚙️ وأدخل <b>عنوان الحاسوب</b> و<b>رمز PIN</b> و<b>المنفذ</b>.</li>
+        <li>اكتب <b>اسمك</b> (صاحب الهاتف): يُسجَّل مع كل مصروف يُرسَل.</li>
+        <li>اختر اللغة ثم «حفظ».</li>
+      </ol>
+      <div class="figrow"><figure><img src="/static/manual/m3_settings.png" alt="إعدادات التطبيق: العنوان، PIN، المنفذ، الاسم، اللغة." loading="lazy"><figcaption>إعدادات التطبيق: العنوان، PIN، المنفذ، الاسم، اللغة.</figcaption></figure><figure><img src="/static/manual/m1_buy.png" alt="تبويب «À acheter» (للشراء)." loading="lazy"><figcaption>تبويب «À acheter» (للشراء).</figcaption></figure></div>
+      <h3>تبويب «À acheter» (للشراء)</h3>
+      <p>اكتب اسم المنتج والكمية ثم <b>+</b>. زر 📷 يمسح الباركود. الأسطر المُرسَلة تظهر بعلامة «envoyé». زر <b>Envoyer au PC</b> يرسل القائمة، و<b>Copier</b> ينسخها، و<b>Vider</b> يفرغها.</p>
+      <h3>تبويب «Dépenses» (المصاريف)</h3>
+      <p>اكتب الوصف (أو امسح الباركود بزر 📷) والمبلغ والتاريخ ثم <b>+</b>. يظهر الإجمالي وعدد المصاريف المنتظرة للإرسال أسفل الشاشة.</p>
+      <div class="figrow"><figure><img src="/static/manual/m2_expenses.png" alt="تبويب المصاريف في التطبيق." loading="lazy"><figcaption>تبويب المصاريف في التطبيق.</figcaption></figure></div>
+      <div class="warn">⚠️ يجب أن يكون الهاتف والحاسوب على شبكة الواي فاي نفسها، وأن يكون مصروفي مفتوحًا (أو خادم المزامنة يعمل) لاستقبال البيانات.</div>
+    </section>
+
+    <section id="wifi-sync">
+      <h2>📶 المزامنة عبر الواي فاي (Sync mobile)</h2>
+      <p>زر <b>📱 Sync mobile</b> (تبويب Courses). تعرض النافذة ما يجب إدخاله في التطبيق: <b>عنوان الحاسوب</b> و<b>المنفذ</b> (8765 افتراضيًا) و<b>رمز PIN</b>.</p>
+      <ul>
+        <li><b>Nouveau PIN</b>: يولّد رمزًا جديدًا (ثم أعد إدخاله في الهواتف).</li>
+        <li><b>Arrêter</b> / <b>Démarrer</b>: إيقاف الخادم أو تشغيله.</li>
+        <li><b>Démarrer automatiquement avec Masroofi</b>: يُنصح بتفعيله.</li>
+        <li>العدّاد «reçu(s) depuis le lancement» يبيّن عدد الإرسالات المستلمة.</li>
+      </ul>
+      <figure class="fig"><img src="/static/manual/dlg_sync.png" alt="نافذة Sync mobile: القيم المطلوب إدخالها في الهاتف." loading="lazy"><figcaption>نافذة Sync mobile: القيم المطلوب إدخالها في الهاتف.</figcaption></figure>
+      <div class="tip">💡 إذا كان المنفذ مستخدمًا ينبّهك البرنامج: أغلق البرنامج الآخر أو غيّر المنفذ.</div>
+    </section>
+
+    <section id="inbox">
+      <h2>📥 المستلَم من الهاتف — المراجعة والاعتماد</h2>
+      <p>كل ما يرسله الهاتف يصل إلى نافذة <b>📥 Reçus du mobile</b> (الزر يعرض عدد الأسطر المنتظرة). لا يُضاف شيء إلى مصاريفك قبل اعتمادك.</p>
+      <ol>
+        <li>صحّح عند الحاجة: التاريخ، الفرد، المنتج، الكمية، السعر، الفئة، المتجر.</li>
+        <li>«Pour toutes les lignes» يطبّق فئة أو متجرًا أو فردًا على كل الأسطر دفعة واحدة.</li>
+        <li>ألغِ تحديد الأسطر التي تريد تجاهلها.</li>
+        <li><b>✅ Valider les lignes cochées</b>: تُضاف الأسطر المحددة إلى المصاريف. <b>🗑 Rejeter</b> يحذفها من الصندوق.</li>
+      </ol>
+      <p>عمود «Reçu de» يبيّن المصدر: <i>dépense</i> (مصروف سُجّل في الهاتف) أو <i>liste</i> (قائمة تسوق انتهى منها شخص ما، مع اسمه).</p>
+      <figure class="fig"><img src="/static/manual/dlg_inbox.png" alt="نافذة Reçus du mobile: مراجعة الأسطر قبل اعتمادها." loading="lazy"><figcaption>نافذة Reçus du mobile: مراجعة الأسطر قبل اعتمادها.</figcaption></figure>
+      <div class="tip">💡 عند إرسال باركود يبحث مصروفي عن الاسم والماركة وآخر سعر معروف (من المخزون أو المشتريات السابقة).</div>
+    </section>
+
+    <section id="mobile-scan">
+      <h2>🔍 مسح الباركود بكاميرا الهاتف</h2>
+      <p>في التطبيق (تبويبا «للشراء» و«المصاريف») وفي صفحة القائمة المرسلة بالبريد، يفتح زر <b>📷</b> الكاميرا.</p>
+      <ol>
+        <li>اسمح بالوصول إلى الكاميرا.</li>
+        <li>ضع الباركود داخل الإطار: يُتعرَّف عليه تلقائيًا ويُضاف المنتج. امسحه عدة مرات لزيادة الكمية.</li>
+        <li>يُبحث عن اسم المنتج عبر الإنترنت، وإن لم يوجد يُستعمل الرمز اسمًا ويكمله مصروفي عند الاستلام.</li>
+        <li>لا توجد كاميرا؟ اكتب الرمز يدويًا أو صوّره بصورة.</li>
+      </ol>
+      <div class="figrow"><figure><img src="/static/manual/m4_scan.png" alt="ماسح الباركود داخل التطبيق." loading="lazy"><figcaption>ماسح الباركود داخل التطبيق.</figcaption></figure></div>
+    </section>
+
+    <section id="email-link">
+      <h2>🔗 قائمة التسوق بالبريد (رابط وصفحة تفاعلية)</h2>
+      <p>من تبويب Courses، زر <b>Envoyer Liste</b> يرسل بريدًا فيه زر أخضر كبير <b>«📱 Ouvrir la liste»</b> (والقائمة مرفقة احتياطًا). يفتح الرابط صفحة في متصفح الهاتف:</p>
+      <ul>
+        <li>المنتجات مرتبة حسب الأقسام، مع خانات اختيار وكمية وسعر قابلين للتعديل.</li>
+        <li>الشريط السفلي يعرض <b>«À PAYER»</b> للمنتجات المحددة وتقدير الإجمالي.</li>
+        <li><b>+ Article</b> يضيف منتجًا غير مخطَّط له، و<b>📷</b> يمسح رمزًا.</li>
+        <li><b>Terminer et envoyer</b>: اختر من دفع والمتجر والتاريخ ثم أرسل إلى مصروفي. المنتجات غير المحددة لا تُرسَل.</li>
+      </ul>
+      <div class="figrow"><figure><img src="/static/manual/l1_list.png" alt="القائمة المستلمة بالبريد: خانات الاختيار وإجمالي «À payer»." loading="lazy"><figcaption>القائمة المستلمة بالبريد: خانات الاختيار وإجمالي «À payer».</figcaption></figure><figure><img src="/static/manual/l2_add.png" alt="إضافة منتج غير مخطَّط له." loading="lazy"><figcaption>إضافة منتج غير مخطَّط له.</figcaption></figure><figure><img src="/static/manual/l4_finish.png" alt="الإنهاء والإرسال إلى مصروفي." loading="lazy"><figcaption>الإنهاء والإرسال إلى مصروفي.</figcaption></figure></div>
+      <div class="warn">⚠️ يحتوي الرابط على رمز PIN الخاص بحاسوبك: لا تُحوّل هذا البريد إلى أشخاص آخرين.</div>
+    </section>
+
+    <section id="tray-update">
+      <h2>🔔 أيقونة الإشعارات والتحديثات وحول البرنامج</h2>
+      <ul>
+        <li><b>الأيقونة قرب الساعة</b>: عند تصغير مصروفي يستمر في العمل في الخلفية (لاستقبال الهاتف). زر الفأرة الأيمن ← <b>Ouvrir Masroofi</b> أو <b>Quitter</b>.</li>
+        <li><b>التحديثات</b>: عند التشغيل يتحقق البرنامج من وجود إصدار جديد ويقترحه عليك؛ يُنزَّل المثبّت ثم يعمل. بياناتك (finance.db) محفوظة.</li>
+        <li><b>حول البرنامج</b>: يعرض رقم الإصدار المثبّت.</li>
+      </ul>
     </section>
 
     <section id="multidevice">
